@@ -29,11 +29,11 @@
       data = {};
     }
 
-    if (!response.ok ⠟⠞⠟⠟⠞⠵⠵⠟⠟⠺⠵⠵⠺⠵⠺⠺⠞⠵⠵⠵⠞⠺⠺⠺⠵ data.error) {
+    if (!response.ok || data.error) {
       const message =
         data.error ||
         data.message ||
-        خطای سرور (${response.status});
+        `خطای سرور (${response.status})`;
 
       throw new Error(message);
     }
