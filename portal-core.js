@@ -1,0 +1,30 @@
+(() => {
+  'use strict';
+  const PROFILE_KEY='vacademy.profile.v1';
+  const STATE_KEY='vacademy.learning.v3';
+  const path=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+  const readProfile=()=>{try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch{return null}};
+  const writeProfile=value=>{try{localStorage.setItem(PROFILE_KEY,JSON.stringify(value));return true}catch{return false}};
+  const profile=readProfile();
+  window.VAPortal={PROFILE_KEY,STATE_KEY,getProfile:readProfile,saveProfile:writeProfile,getProgress:()=>{try{return JSON.parse(localStorage.getItem(STATE_KEY)||'{}')}catch{return {}}}};
+  if(path!=='signup.html'&&(!profile||!sessionStorage.getItem('va_user_hash'))){  try{sessionStorage.setItem('va.nextPage',path)}catch{};location.replace('signup.html');return;}
+  const initials=name=>String(name||'V').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toLocaleUpperCase('fa');
+  const name=profile?.displayName||'دانش‌آموز';
+  document.querySelectorAll('[data-va-name]').forEach(el=>el.textContent=name);
+  document.querySelectorAll('[data-va-avatar]').forEach(el=>el.textContent=initials(name));
+  document.querySelectorAll('[data-va-year]').forEach(el=>el.textContent=String(new Date().getFullYear()));
+  document.querySelectorAll('[data-va-nav]').forEach(el=>{const target=el.getAttribute('href')?.split('?')[0];if(target===path)el.classList.add('active')});
+  const toast=(message)=>{let box=document.querySelector('.va-toast');if(!box){box=document.createElement('div');box.className='va-toast';box.setAttribute('role','status');document.body.append(box)}box.textContent=message;box.classList.add('show');clearTimeout(window.__vaToastTimer);window.__vaToastTimer=setTimeout(()=>box.classList.remove('show'),2600)};
+  window.VAPortal.toast=toast;
+  const state=window.VAPortal.getProgress();
+  const stages=Object.values(state.stages||{}).filter(Boolean).length;
+  const stageMap=state.stages||{};
+  const lessonCounts={};
+  Object.entries(stageMap).forEach(([key,done])=>{if(done){const id=key.split(':')[0];lessonCounts[id]=(lessonCounts[id]||0)+1}});
+  const doneLessons=Object.values(lessonCounts).filter(count=>count>=3).length;
+  document.querySelectorAll('[data-va-stages]').forEach(el=>el.textContent=`${stages} / 30`);
+  document.querySelectorAll('[data-va-lessons]').forEach(el=>el.textContent=`${doneLessons} / 10`);
+  document.querySelectorAll('[data-va-percent]').forEach(el=>el.textContent=`${Math.round(stages/30*100)}٪`);
+  document.querySelectorAll('[data-va-progress]').forEach(el=>el.style.width=`${stages/30*100}%`);
+  const telegram=document.querySelectorAll('[data-va-telegram]');telegram.forEach(a=>{a.href='https://t.me/V_academy_TL';a.target='_blank';a.rel='noopener noreferrer'});
+})();

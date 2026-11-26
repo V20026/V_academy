@@ -1,0 +1,20 @@
+{
+  "name": "v-academy-backend",
+  "version": "3.0.0",
+  "private": true,
+  "description": "V ACADEMY API for AI Foundations course content, placement, learning progress and Admin Studio",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "sql.js": "^1.11.0"
+  }
+}
