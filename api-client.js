@@ -1,49 +1,36 @@
 (() => {
   'use strict';
-
   const cfg = window.VA_CONFIG || {};
-
-  const BASE = String(
-    cfg.apiBaseURL || 'https://vacadmiv1srvrr.onrender.com'
-  ).replace(/\/$/, '');
-
-  const PATH = String(cfg.apiPath || '/action');
-
-  const URL = BASE + (PATH.startsWith('/') ? PATH : '/' + PATH);
-
-  async function call(action, fields = {}) {
-    const response = await fetch(URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify({ action, ...fields })
-    });
-
-    let data = {};
-
+  const BASE = String(cfg.apiBaseURL || 'https://vacadmiv1srvrr.onrender.com').replace(/\/$/, '');
+  const headers = () => {
+    const h = { 'Accept': 'application/json', 'Content-Type': 'application/json' };
+    const token = sessionStorage.getItem('va_session_token');
+    if (token) h.Authorization = `Bearer ${token}`;
+    return h;
+  };
+  async function request(path, options = {}) {
+    let response;
     try {
-      data = await response.json();
+      response = await fetch(BASE + path, {
+        ...options,
+        headers: { ...headers(), ...(options.headers || {}) }
+      });
     } catch (_) {
-      data = {};
+      throw new Error('ارتباط با سرور برقرار نشد. آدرس API و وضعیت Render را بررسی کن.');
     }
-
-    if (!response.ok || data.error) {
-      const message =
-        data.error ||
-        data.message ||
-        `خطای سرور (${response.status})`;
-
-      throw new Error(message);
-    }
-
+    let data = {};
+    try { data = await response.json(); } catch (_) {}
+    if (!response.ok) throw new Error(data.error || data.message || `خطای سرور (${response.status})`);
     return data;
   }
-
+  async function call(action, fields = {}) {
+    return request('/action', { method: 'POST', body: JSON.stringify({ action, ...fields }) });
+  }
   window.VAApi = {
     base: BASE,
-    endpoint: URL,
-    call
+    endpoint: BASE + '/api',
+    call,
+    register: (payload) => request('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
+    login: (payload) => request('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) })
   };
 })();
