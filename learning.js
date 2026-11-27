@@ -72,14 +72,16 @@
     }
   }
   async function loadRemoteCourse() {
-    const base = localStorage.getItem(API_KEY) || window.VA_CONFIG?.apiBaseURL || '';
-    if (!base) return;
+    // The documented Action API does not include a course-fetch endpoint.
+    // Avoid unsolicited GET requests that would return 404 on the /action-only server.
+    const courseUrl = String(window.VA_CONFIG?.remoteCourseUrl || '').trim();
+    if (!courseUrl) return;
     try {
-      const response = await fetch(`${base.replace(/\/$/, '')}/api/courses/ai-foundations`, { headers: { Accept: 'application/json' } });
+      const response = await fetch(courseUrl, { headers: { Accept: 'application/json' } });
       if (!response.ok) return;
       const data = await response.json();
       if (data.course && Array.isArray(data.course.lessons) && data.course.lessons.length === 10 && data.course.lessons.every(l => l.stages?.length === 3)) course = data.course;
-    } catch { /* Offline mode remains available */ }
+    } catch { /* Bundled offline course remains available */ }
   }
   function setView(id, title) {
     $$('.view').forEach(view => view.hidden = view.id !== id);
@@ -364,7 +366,7 @@
     $('#certificateStats').innerHTML=`<span>${fmt(result.percent)}٪ پاسخ درست</span><span>۱۰ قسمت آموزشی</span><span>${result.project?.type==='classifier'?'پروژهٔ طبقه‌بند':'پروژهٔ دستیار آموزشی'}</span>`;
   }
   function updateAccountUI(){let p=null;try{p=JSON.parse(localStorage.getItem('vacademy.profile.v1')||'null')}catch{}const status=$('#accountStatus');if(sessionStorage.getItem('va_user_hash')){status.textContent=`حساب سرور فعال: ${p?.username||p?.displayName||'کاربر'}؛ پیشرفت این دوره فعلاً روی همین دستگاه ذخیره می‌شود.`;$('#logoutBackend').hidden=false;$('#syncStatus').innerHTML='<i></i> حساب سرور فعال · ذخیره محلی';}else{status.textContent='برای حساب سرور، از صفحه ورود/ثبت‌نام استفاده کن.';$('#logoutBackend').hidden=true;$('#syncStatus').innerHTML='<i></i> ذخیرهٔ محلی فعال';}}
-  async function apiFetch(path,options={}){const base=(localStorage.getItem(API_KEY)||window.VA_CONFIG?.apiBaseURL||'http://localhost:3000').replace(/\/$/,'');const token=sessionStorage.getItem(TOKEN_KEY);const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization=`Bearer ${token}`;const res=await fetch(base+path,{...options,headers});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);return data;}
+  async function apiFetch(path,options={}){const base=String(window.VA_CONFIG?.legacySyncApiBase||'').replace(/\/$/,'');if(!base)throw new Error('API همگام‌سازی REST جداگانه تنظیم نشده است.');const token=sessionStorage.getItem(TOKEN_KEY);const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization=`Bearer ${token}`;const res=await fetch(base+path,{...options,headers});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);return data;}
   async function hydrateFromServer(){
     if(!sessionStorage.getItem(TOKEN_KEY))return;
     state.sync=state.sync||{placement:null,stages:{},mastery:{},final:null};
@@ -417,7 +419,12 @@
     renderOverviewLessons();renderGlossary();updateCourseProgress();updateProgressView();
   }
 
-  async function syncIfConnected(){if(!sessionStorage.getItem(TOKEN_KEY))return;try{
+  async function syncIfConnected(){
+    // Remote progress sync belongs to a separate REST API and is not part of the documented /action service.
+    // Keep progress local unless an explicit legacy REST base is configured.
+    const legacyBase=String(window.VA_CONFIG?.legacySyncApiBase||'').trim();
+    if(!legacyBase||!sessionStorage.getItem(TOKEN_KEY))return;
+    try{
       state.sync = state.sync || {placement:null,stages:{},mastery:{},final:null};
       if(state.placement && state.sync.placement!==state.placement.completedAt){await apiFetch('/api/placement/results',{method:'POST',body:JSON.stringify({version:state.placement.version,score:state.placement.score,total:state.placement.total,level:state.placement.level,answers:state.placement.answers,weakConcepts:state.placement.weakConcepts})});state.sync.placement=state.placement.completedAt;}
       for(const [key,done] of Object.entries(state.stages)){if(done&&!state.sync.stages[key]){const [lessonId,stageId]=key.split(':');await apiFetch(`/api/learning/stages/${encodeURIComponent(lessonId)}/${encodeURIComponent(stageId)}`,{method:'PUT',body:JSON.stringify({completed:true})});state.sync.stages[key]=true;}}
@@ -450,8 +457,8 @@
   $('#exportProgress').addEventListener('click',exportProgress);$('#resetProgress').addEventListener('click',resetProgress);
   $('#accountButton').addEventListener('click',()=>{$('#accountModal').hidden=false;});$('#accountQuick').addEventListener('click',()=>{$('#accountModal').hidden=false;});$('#closeAccount').addEventListener('click',()=>$('#accountModal').hidden=true);
   $('#accountModal').addEventListener('click',e=>{if(e.target.id==='accountModal')$('#accountModal').hidden=true;});
-  $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=new FormData(e.currentTarget);$('#accountStatus').textContent='در حال ورود…';try{const data=await VAApi.call('login',{username:String(form.get('username')).trim(),password:String(form.get('password'))});const hash=data.user_hash||data.hash;if(!hash)throw new Error('سرور user_hash را برنگرداند.');let profile={};try{profile=JSON.parse(localStorage.getItem('vacademy.profile.v1')||'{}')}catch{}profile.username=String(form.get('username')).trim();profile.displayName=profile.displayName||profile.username;profile.role=data.role||'student';localStorage.setItem('vacademy.profile.v1',JSON.stringify(profile));sessionStorage.setItem('va_user_hash',hash);e.currentTarget.elements.password.value='';updateAccountUI();$('#accountStatus').textContent='ورود موفق شد. داده‌های آموزشی این دوره هنوز محلی ذخیره می‌شوند.';}catch(err){$('#accountStatus').textContent=`ورود ناموفق: ${err.message}`;}});
-  $('#logoutBackend').addEventListener('click',()=>{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem('va_user_hash');let p={};try{p=JSON.parse(localStorage.getItem('vacademy.profile.v1')||'{}')}catch{}localStorage.setItem('vacademy.profile.v1',JSON.stringify(p));updateAccountUI();$('#accountStatus').textContent='هش حساب از این مرورگر پاک شد. برای استفادهٔ کامل، دوباره وارد شو.';});
+  $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=new FormData(e.currentTarget);$('#accountStatus').textContent='در حال ورود…';try{const data=await VAApi.call('login',{phone:String(form.get('username')).trim(),password:String(form.get('password'))});const hash=data.user_hash||data.hash;if(!hash)throw new Error('سرور user_hash را برنگرداند.');let profile={};try{profile=JSON.parse(localStorage.getItem('vacademy.profile.v1')||'{}')}catch{}profile.username=String(form.get('username')).trim();profile.displayName=profile.displayName||profile.username;profile.role=data.role||'student';localStorage.setItem('vacademy.profile.v1',JSON.stringify(profile));sessionStorage.setItem('va_user_hash',hash);e.currentTarget.elements.password.value='';updateAccountUI();$('#accountStatus').textContent='ورود موفق شد. داده‌های آموزشی این دوره هنوز محلی ذخیره می‌شوند.';}catch(err){$('#accountStatus').textContent=`ورود ناموفق: ${err.message}`;}});
+  $('#logoutBackend').addEventListener('click',()=>{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem('va_user_hash');let p={};try{p=JSON.parse(localStorage.getItem('vacademy.profile.v1')||'{}')}catch{}localStorage.setItem('vacademy.profile.v1',JSON.stringify(p));updateAccountUI();$('#accountStatus').textContent='از حساب خارج شدی؛ پیشرفت آموزشی روی همین دستگاه باقی می‌ماند.';});
   $('#mobileMenu').addEventListener('click',()=>{const open=$('#globalSidebar').classList.toggle('mobile-open');$('#mobileMenu').setAttribute('aria-expanded',String(open));});
   $('#projectChoices').addEventListener('click',e=>{const btn=e.target.closest('.project-choice');if(!btn)return;activeProject=btn.dataset.project;$$('.project-choice').forEach(x=>x.classList.toggle('selected',x===btn));$('.project-form').hidden=false;$('#projectFormTitle').textContent=activeProject==='classifier'?'طرح طبقه‌بند ساده':'طرح دستیار آموزشی';$('.project-form').scrollIntoView({behavior:'smooth',block:'center'});});
   $('#projectForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);state.project={type:activeProject,problem:String(f.get('problem')).slice(0,4000),data:String(f.get('data')).slice(0,4000),evaluation:String(f.get('evaluation')).slice(0,4000),responsible:f.get('responsible')==='on',savedAt:new Date().toISOString()};saveState();$('#finalQuiz').hidden=false;finalIndex=0;finalAnswers={};showFinalQuestion();$('#finalQuiz').scrollIntoView({behavior:'smooth',block:'start'});});
@@ -459,8 +466,8 @@
   $('#backToOverview').addEventListener('click',()=>setView('overviewView','نمای کلی'));
 
   async function init(){
-    const configuredApi = window.VA_CONFIG?.apiBaseURL || 'http://localhost:3000';
-    if (!localStorage.getItem(API_KEY)) $('#loginForm').elements.apiBase.value = configuredApi;
+    // Clear legacy REST token so the old REST sync code cannot hit routes on the new Action API.
+    sessionStorage.removeItem(TOKEN_KEY);
     await loadRemoteCourse(); ensureCourse(); state=loadState();
     // Keep the old progress record untouched; do not falsely map old single-stage lessons to new three-stage lessons.
     renderOverviewLessons();renderGlossary();updateOverviewStats();updateCourseProgress();updateProgressView();updateAccountUI();

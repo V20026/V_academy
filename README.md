@@ -8,8 +8,8 @@ A Persian, RTL-first learning environment built on the V6 project assets. The of
 - `classroom.html`, `learning.css`, `learning-refresh.css`, `learning.js` — responsive learning workspace, placement assessment, 10-part reader, 30 stages, interactive activities, project and final quiz. `learning.html` remains a compatibility redirect.
 - `content/ai-foundations/course.json` — canonical structured course content.
 - `content/course-data.js` — offline browser copy of the course JSON.
-- `config.js` — public API URL configuration only; do not put secrets here.
-- `admin.html`, `admin.css`, `admin.js` — role-aware content studio: admins manage accounts, analytics and publication; instructors can edit and save drafts only.
+- `config.js` — Action API base URL (`https://vacadmiv1srvrr.onrender.com`) and `/action` endpoint configuration; do not put secrets here.
+- `admin.html`, `admin.css`, `admin-actions.js` — content panel for the provided Action API; admins can create categories, lesson folders and Markdown lessons. The legacy `admin.js` and `backend/` REST server are separate and are not the Render Action API.
 - `backend/` — existing authentication foundation upgraded with course, placement, progress, mastery, final assessment and admin content APIs.
 - `docs/` — course map, editorial guidelines, API/database reference, administrator guide and deployment notes.
 - `QA_REPORT.md` — tests actually run and known limitations.

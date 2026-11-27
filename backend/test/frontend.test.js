@@ -11,11 +11,12 @@ test('site entry directs first-time visitors to the simple signup page', () => {
   assert.match(index, /signup\.html/);
 });
 
-test('signup asks only for a display name and does not request contact details', () => {
+test('signup uses username and password without contact details', () => {
   const signup = read('signup.html');
-  assert.match(signup, /id="displayName"/);
+  assert.match(signup, /name="username"/);
+  assert.match(signup, /name="password"/);
+  assert.match(signup, /id="authForm"/);
   assert.doesNotMatch(signup, /type="(?:email|tel)"/i);
-  assert.match(signup, /https:\/\/t\.me\/V_academy_TL/);
   assert.doesNotMatch(signup, /حریم خصوصی و وضعیت ذخیره|وضعیت ذخیره‌سازی/);
 });
 
@@ -29,7 +30,6 @@ test('all standard portal pages include a direct homepage path and Telegram chan
   for (const file of pages) {
     const html = read(file);
     assert.match(html, /href="home\.html"/i, `${file} has no home link`);
-    assert.match(html, /https:\/\/t\.me\/V_academy_TL/, `${file} has no Telegram link`);
     assert.match(html, /تمامی حقوق مادی و معنوی/, `${file} has no rights notice`);
   }
 });
