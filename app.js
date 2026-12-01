@@ -139,7 +139,7 @@
     }
   ];
 
-  // Local-first persistence; API sync is handled separately when supported by the backend.
+  // Local-first persistence. Firebase can later replace this adapter without changing the lesson UI.
   const blankState = () => ({schemaVersion:2,currentIndex:0,completed:[],answers:{},attempts:{},reflections:{},updatedAt:null});
   function loadState(){
     try {
@@ -161,7 +161,7 @@
     try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); $('#saveStatus').textContent='پیشرفت روی همین دستگاه ذخیره شد.'; }
     catch { $('#saveStatus').textContent='مرورگر اجازهٔ ذخیره‌سازی محلی نداد؛ اطلاعات فقط تا زمان بازبودن صفحه در دسترس است.'; }
     updateProgress();
-    // TODO: if authenticated progress endpoints are added, replace/extend this local adapter with a secure,
+    // TODO(Firebase): after project setup, replace/extend this local adapter with an authenticated,
     // consent-based Firestore write. Never store identity or student data without clear permission.
   }
 

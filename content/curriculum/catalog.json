@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "8.0",
+  "language": "fa-IR",
+  "brand": "V ACADEMY",
+  "description": "کاتالوگ برنامهٔ درسی چندرشته‌ای با مسیرهای مبتدی و پیشرفته؛ محتوای هر جلسه و آزمون تعیین سطح مستقل.",
+  "subjects": [
+    {
+      "id": "artificial-intelligence",
+      "title": "هوش مصنوعی",
+      "icon": "brain-circuit",
+      "summary": "هوش مصنوعی به سامانه‌هایی گفته می‌شود که از داده و روش‌های محاسباتی برای انجام وظایفی مانند پیش‌بینی، دسته‌بندی، تولید محتوا یا تصمیم‌یار استفاده می‌کنند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/artificial-intelligence.json"
+    },
+    {
+      "id": "programming",
+      "title": "برنامه‌نویسی",
+      "icon": "code-2",
+      "summary": "برنامه‌نویسی یعنی تبدیل یک مسئله به دستورهای دقیق و قابل‌اجرا برای رایانه. برنامهٔ خوب تنها خروجی درست تولید نمی‌کند؛ خوانا، آزمون‌پذیر و قابل نگهداری نیز هست.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/programming.json"
+    },
+    {
+      "id": "english",
+      "title": "زبان انگلیسی",
+      "icon": "languages",
+      "summary": "یادگیری زبان زمانی پایدار می‌شود که ورودی قابل‌فهم، تمرین بازیابی، بازخورد و تولید زبان در کنار هم قرار بگیرند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/english.json"
+    },
+    {
+      "id": "biology",
+      "title": "زیست‌شناسی",
+      "icon": "dna",
+      "summary": "زیست‌شناسی علم مطالعهٔ سامانه‌های زنده، سازمان‌یافتگی آن‌ها، وراثت، انرژی، تکامل و تعامل با محیط است.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/biology.json"
+    },
+    {
+      "id": "mathematics",
+      "title": "ریاضی",
+      "icon": "calculator",
+      "summary": "ریاضی زبان ساختارها، الگوها، کمیت‌ها و استدلال دقیق است. نتیجهٔ ریاضی باید با تعریف‌ها و زنجیره‌ای معتبر از استدلال پشتیبانی شود.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/mathematics.json"
+    },
+    {
+      "id": "physics",
+      "title": "فیزیک",
+      "icon": "atom",
+      "summary": "فیزیک با مدل‌های ریاضی و آزمایش، ماده، انرژی، حرکت، میدان‌ها و برهم‌کنش‌های طبیعت را بررسی می‌کند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/physics.json"
+    },
+    {
+      "id": "chemistry",
+      "title": "شیمی",
+      "icon": "flask-conical",
+      "summary": "شیمی ساختار، ویژگی‌ها و دگرگونی ماده را در مقیاس اتمی و مولکولی بررسی می‌کند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/chemistry.json"
+    },
+    {
+      "id": "robotics",
+      "title": "رباتیک",
+      "icon": "bot",
+      "summary": "رباتیک ترکیبی از مکانیک، الکترونیک، حسگر، کنترل و نرم‌افزار برای ساخت سامانه‌هایی است که محیط را حس می‌کنند و عمل انجام می‌دهند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/robotics.json"
+    },
+    {
+      "id": "electronics",
+      "title": "الکترونیک",
+      "icon": "circuit-board",
+      "summary": "الکترونیک رفتار بار الکتریکی و مدارهایی را مطالعه می‌کند که سیگنال و انرژی را کنترل یا پردازش می‌کنند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/electronics.json"
+    },
+    {
+      "id": "astronomy",
+      "title": "نجوم",
+      "icon": "telescope",
+      "summary": "نجوم جهان را از سیاره‌ها و ستاره‌ها تا کهکشان‌ها و ساختار بزرگ‌مقیاس بررسی می‌کند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/astronomy.json"
+    },
+    {
+      "id": "earth-science",
+      "title": "علوم زمین",
+      "icon": "mountain",
+      "summary": "علوم زمین سامانهٔ زمین را از سنگ‌کره و آب‌کره تا جو و زیست‌کره مطالعه می‌کند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/earth-science.json"
+    },
+    {
+      "id": "biotechnology",
+      "title": "زیست‌فناوری",
+      "icon": "microscope",
+      "summary": "زیست‌فناوری از سامانه‌های زیستی یا اجزای آن‌ها برای ساخت محصول، ابزار یا فرایند مفید استفاده می‌کند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/biotechnology.json"
+    },
+    {
+      "id": "data-science",
+      "title": "علم داده",
+      "icon": "chart-no-axes-combined",
+      "summary": "علم داده چرخهٔ تبدیل دادهٔ خام به شواهد، مدل و تصمیم را با روش‌های آماری، محاسباتی و حوزه‌ای سامان می‌دهد.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/data-science.json"
+    },
+    {
+      "id": "cybersecurity",
+      "title": "امنیت سایبری",
+      "icon": "shield-check",
+      "summary": "امنیت سایبری به حفاظت از محرمانگی، یکپارچگی و دسترس‌پذیری سامانه‌ها و داده‌ها می‌پردازد.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/cybersecurity.json"
+    },
+    {
+      "id": "digital-design",
+      "title": "طراحی دیجیتال",
+      "icon": "pen-tool",
+      "summary": "طراحی دیجیتال حل مسئلهٔ ارتباطی و تجربه‌ای با ترکیب ساختار، تایپوگرافی، رنگ، تصویر و تعامل است.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/digital-design.json"
+    },
+    {
+      "id": "engineering",
+      "title": "مهندسی",
+      "icon": "settings-2",
+      "summary": "مهندسی با استفاده از علم، ریاضی و طراحی، راه‌حل‌هایی ایمن، قابل‌ساخت و قابل‌ارزیابی برای نیازهای واقعی ارائه می‌کند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/engineering.json"
+    },
+    {
+      "id": "economics",
+      "title": "اقتصاد",
+      "icon": "landmark",
+      "summary": "اقتصاد تصمیم‌گیری افراد، بنگاه‌ها و جامعه در شرایط محدودیت منابع و تعامل نهادها و بازارها را بررسی می‌کند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/economics.json"
+    },
+    {
+      "id": "geography",
+      "title": "جغرافیا",
+      "icon": "globe-2",
+      "summary": "جغرافیا روابط میان مکان، انسان، محیط و الگوهای فضایی را در مقیاس محلی تا جهانی مطالعه می‌کند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/geography.json"
+    },
+    {
+      "id": "health-science",
+      "title": "علوم سلامت",
+      "icon": "heart-pulse",
+      "summary": "علوم سلامت عوامل زیستی، رفتاری، اجتماعی و محیطی مؤثر بر سلامت و کیفیت زندگی را با رویکرد شواهد‌محور بررسی می‌کند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/health-science.json"
+    },
+    {
+      "id": "materials-science",
+      "title": "علم مواد",
+      "icon": "layers",
+      "summary": "علم مواد رابطهٔ ترکیب، ساختار، فرایند ساخت و خواص مواد را بررسی می‌کند تا مواد مناسب برای کاربردها طراحی و انتخاب شوند.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/materials-science.json"
+    },
+    {
+      "id": "statistics",
+      "title": "آمار",
+      "icon": "sigma",
+      "summary": "آمار علم طراحی گردآوری داده، توصیف تغییرپذیری و سنجش عدم‌قطعیت برای پاسخ به پرسش‌های واقعی است.",
+      "beginnerSessions": 10,
+      "advancedSessions": 20,
+      "placementQuestions": 10,
+      "courseFile": "courses/statistics.json"
+    }
+  ]
+}
