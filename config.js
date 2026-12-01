@@ -1,7 +1,2 @@
-/* V ACADEMY Action API endpoint. */
-window.VA_CONFIG = {
-  apiBaseURL: 'https://v-academy-backend-5x3s.onrender.com',
-  apiPath: '/action',
-  // Course content is bundled locally. Set a URL only if a separate course REST endpoint exists.
-  remoteCourseUrl: ''
-};
+/* Public API endpoint only. Never place passwords, API secrets or private tokens here. */
+window.VA_CONFIG = { apiBaseURL: 'https://vacadmiv1srvrr.onrender.com' };

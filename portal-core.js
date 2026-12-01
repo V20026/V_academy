@@ -1,30 +1,97 @@
 (() => {
   'use strict';
-  const PROFILE_KEY='vacademy.profile.v1';
-  const STATE_KEY='vacademy.learning.v3';
-  const path=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-  const readProfile=()=>{try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch{return null}};
-  const writeProfile=value=>{try{localStorage.setItem(PROFILE_KEY,JSON.stringify(value));return true}catch{return false}};
-  const profile=readProfile();
-  window.VAPortal={PROFILE_KEY,STATE_KEY,getProfile:readProfile,saveProfile:writeProfile,getProgress:()=>{try{return JSON.parse(localStorage.getItem(STATE_KEY)||'{}')}catch{return {}}}};
-  if(path!=='signup.html'&&(!profile||!sessionStorage.getItem('va_user_hash'))){  try{sessionStorage.setItem('va.nextPage',path)}catch{};location.replace('signup.html');return;}
-  const initials=name=>String(name||'V').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toLocaleUpperCase('fa');
-  const name=profile?.displayName||'دانش‌آموز';
-  document.querySelectorAll('[data-va-name]').forEach(el=>el.textContent=name);
-  document.querySelectorAll('[data-va-avatar]').forEach(el=>el.textContent=initials(name));
-  document.querySelectorAll('[data-va-year]').forEach(el=>el.textContent=String(new Date().getFullYear()));
-  document.querySelectorAll('[data-va-nav]').forEach(el=>{const target=el.getAttribute('href')?.split('?')[0];if(target===path)el.classList.add('active')});
-  const toast=(message)=>{let box=document.querySelector('.va-toast');if(!box){box=document.createElement('div');box.className='va-toast';box.setAttribute('role','status');document.body.append(box)}box.textContent=message;box.classList.add('show');clearTimeout(window.__vaToastTimer);window.__vaToastTimer=setTimeout(()=>box.classList.remove('show'),2600)};
-  window.VAPortal.toast=toast;
-  const state=window.VAPortal.getProgress();
-  const stages=Object.values(state.stages||{}).filter(Boolean).length;
-  const stageMap=state.stages||{};
-  const lessonCounts={};
-  Object.entries(stageMap).forEach(([key,done])=>{if(done){const id=key.split(':')[0];lessonCounts[id]=(lessonCounts[id]||0)+1}});
-  const doneLessons=Object.values(lessonCounts).filter(count=>count>=3).length;
-  document.querySelectorAll('[data-va-stages]').forEach(el=>el.textContent=`${stages} / 30`);
-  document.querySelectorAll('[data-va-lessons]').forEach(el=>el.textContent=`${doneLessons} / 10`);
-  document.querySelectorAll('[data-va-percent]').forEach(el=>el.textContent=`${Math.round(stages/30*100)}٪`);
-  document.querySelectorAll('[data-va-progress]').forEach(el=>el.style.width=`${stages/30*100}%`);
-  const telegram=document.querySelectorAll('[data-va-telegram]');telegram.forEach(a=>{a.href='https://t.me/V_academy_TL';a.target='_blank';a.rel='noopener noreferrer'});
+  const TOKEN_KEY = 'va.auth.token.v8';
+  const USER_KEY = 'va.auth.user.v8';
+  const API_KEY = 'va.api.base.v8';
+  const STATE_KEY = 'va.curriculum.progress.v8';
+  const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const $ = (selector) => document.querySelectorAll(selector);
+  const readUser = () => { try { return JSON.parse(sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY) || 'null'); } catch { return null; } };
+  const readState = () => { try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; } };
+  const base = () => (localStorage.getItem(API_KEY) || window.VA_CONFIG?.apiBaseURL || '').replace(/\/$/, '');
+  const token = () => sessionStorage.getItem(TOKEN_KEY) || '';
+  const trustedToken = localStorage.getItem('va.auth.trusted.v1') || '';
+  if (trustedToken) sessionStorage.setItem(TOKEN_KEY, trustedToken);
+  const user = readUser();
+  window.VAPortal = {
+    getProfile: () => { const u = readUser(); return u ? { displayName: [u.first_name, u.last_name].filter(Boolean).join(' '), username: u.username, role: u.role } : null; },
+    getProgress: readState,
+    toast: (message) => {
+      let box = document.querySelector('.va-toast');
+      if (!box) { box = document.createElement('div'); box.className = 'va-toast'; box.setAttribute('role', 'status'); document.body.append(box); }
+      box.textContent = message; box.classList.add('show'); clearTimeout(window.__vaToastTimer);
+      window.__vaToastTimer = setTimeout(() => box.classList.remove('show'), 2600);
+    }
+  };
+
+  if (path !== 'signup.html' && (!token() || !base())) {
+    try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
+    location.replace('signup.html');
+    return;
+  }
+  const initials = (name) => String(name || 'V').trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toLocaleUpperCase('fa');
+  const fullName = user ? ([user.first_name, user.last_name].filter(Boolean).join(' ') || user.name || user.username) : 'کاربر';
+  $('[data-va-name]').forEach(el => { el.textContent = fullName; });
+  $('[data-va-avatar]').forEach(el => { el.textContent = initials(fullName); });
+  $('[data-va-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
+  $('[data-va-nav]').forEach(el => { const target = el.getAttribute('href')?.split('?')[0]; if (target === path) el.classList.add('active'); });
+  $('[data-va-telegram]').forEach(a => { a.href = 'https://t.me/V_academy_TL'; a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+
+  // Add the two core intellectual areas to every standard portal navigation, without duplicating existing links.
+  document.querySelectorAll('.va-nav').forEach(nav => {
+    const extra = [
+      ['v-ai.html', 'دستیار V AI'],
+      ['articles.html', 'مقالات علمی'],
+      ['v12.html', 'مرکز پیشرفت V12']
+    ];
+    for (const [href, label] of extra) {
+      if (!nav.querySelector(`a[href="${href}"]`)) {
+        const a = document.createElement('a'); a.href = href; a.textContent = label; a.setAttribute('data-va-nav', ''); nav.append(a);
+      }
+    }
+  });
+  document.querySelectorAll('.va-footer-links').forEach(host => {
+    for (const [href, label] of [['v-ai.html', 'دستیار V AI'], ['articles.html', 'مقالات علمی'], ['v12.html', 'مرکز پیشرفت V12']]) {
+      if (!host.querySelector(`a[href="${href}"]`)) { const a = document.createElement('a'); a.href = href; a.className = 'va-link'; a.textContent = label; host.append(a); }
+    }
+  });
+
+  // Verify the live session and load the cross-subject progress summary.
+  const numberFa = n => Number(n || 0).toLocaleString('fa-IR');
+  async function refreshProgress() {
+    try {
+      const response = await fetch(base() + '/api/learning/curriculum/progress', { headers: { Authorization: `Bearer ${token()}`, 'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || '' } });
+      if (response.status === 401) throw new Error('session');
+      if (!response.ok) return;
+      const data = await response.json();
+      const stages = Array.isArray(data.stages) ? data.stages.filter(x => Number(x.completed) === 1) : [];
+      const sessions = new Set(stages.map(x => `${x.subject_id}:${x.level}:${x.session_no}`));
+      const totalStages = 21 * (10 * 3 + 20 * 4);
+      const totalSessions = 21 * (10 + 20);
+      const percent = Math.round(stages.length / totalStages * 100);
+      localStorage.setItem(STATE_KEY, JSON.stringify({ stages, completedStages: stages.length, completedSessions: sessions.size, totalStages, totalSessions, percent, updatedAt: new Date().toISOString() }));
+      $('[data-va-stages]').forEach(el => { el.textContent = `${numberFa(stages.length)} / ${numberFa(totalStages)}`; });
+      $('[data-va-lessons]').forEach(el => { el.textContent = `${numberFa(sessions.size)} / ${numberFa(totalSessions)}`; });
+      $('[data-va-percent]').forEach(el => { el.textContent = `${numberFa(percent)}٪`; });
+      $('[data-va-progress]').forEach(el => { el.style.width = `${percent}%`; });
+    } catch (error) {
+      if (error.message === 'session') {
+        sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(USER_KEY);
+        try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
+        location.replace('signup.html');
+      }
+    }
+  }
+  fetch(base() + '/api/me', { headers: { Authorization: `Bearer ${token()}`, 'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || '' } }).then(async r => {
+    if (!r.ok) throw new Error('session');
+    const data = await r.json(); sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    $('[data-va-name]').forEach(el => { el.textContent = [data.user.first_name, data.user.last_name].filter(Boolean).join(' ') || data.user.name || data.user.username; });
+    $('[data-va-avatar]').forEach(el => { el.textContent = initials([data.user.first_name, data.user.last_name].filter(Boolean).join(' ') || data.user.name); });
+    await refreshProgress();
+  }).catch(() => {
+    sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(USER_KEY);
+    try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
+    location.replace('signup.html');
+  });
+  window.addEventListener('focus', refreshProgress);
 })();
