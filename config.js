@@ -1,2 +1,4 @@
-/* Public API endpoint only. Never place passwords, API secrets or private tokens here. */
-window.VA_CONFIG = { apiBaseURL: 'https://vacadmiv1srvrr.onrender.com' };
+/* Public V ACADEMY API endpoint. No secrets belong in this file. */
+window.VA_CONFIG = {
+  apiBaseURL: 'https://v-academy-backend-5x3s.onrender.com'
+};
