@@ -6,7 +6,6 @@
   const STORE = 'vacademy.learning.v3';
   const LEGACY_KEYS = ['vacademy.ai-course.v2', 'vacademy.ai-course.v1'];
   const TOKEN_KEY = 'vacademy.session.token';
-  if(localStorage.getItem('va.auth.trusted.v1'))sessionStorage.setItem(TOKEN_KEY,localStorage.getItem('va.auth.trusted.v1'));
   const API_KEY = 'vacademy.api.base';
   const conceptNames = {
     'ai.basics':'مبانی هوش مصنوعی','ai.automation':'خودکارسازی و قانون ثابت','data.features':'ویژگی و برچسب','data.quality':'کیفیت و سوگیری داده',

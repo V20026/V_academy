@@ -11,7 +11,24 @@
   const base = () => (localStorage.getItem(API_KEY) || window.VA_CONFIG?.apiBaseURL || '').replace(/\/$/, '');
   const token = () => sessionStorage.getItem(TOKEN_KEY) || '';
   const trustedToken = localStorage.getItem('va.auth.trusted.v1') || '';
-  if (trustedToken) sessionStorage.setItem(TOKEN_KEY, trustedToken);
+  async function restoreTrustedSession() {
+    if (token()) return true;
+    const deviceId = localStorage.getItem('va.device.id.v8') || '';
+    if (!trustedToken || !deviceId || !base()) return false;
+    try {
+      const response = await fetch(base() + '/api/auth/device/restore', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-VA-Device-ID': deviceId },
+        body: JSON.stringify({ device_id: deviceId, trusted_token: trustedToken })
+      });
+      if (!response.ok) return false;
+      const data = await response.json();
+      if (!data.token || !data.user) return false;
+      sessionStorage.setItem(TOKEN_KEY, data.token);
+      sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      return true;
+    } catch (_) { return false; }
+  }
   const user = readUser();
   window.VAPortal = {
     getProfile: () => { const u = readUser(); return u ? { displayName: [u.first_name, u.last_name].filter(Boolean).join(' '), username: u.username, role: u.role } : null; },
@@ -24,7 +41,7 @@
     }
   };
 
-  if (path !== 'signup.html' && (!token() || !base())) {
+  if (path !== 'signup.html' && (!base() || (!token() && !trustedToken))) {
     try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
     location.replace('signup.html');
     return;
@@ -82,7 +99,7 @@
       }
     }
   }
-  fetch(base() + '/api/me', { headers: { Authorization: `Bearer ${token()}`, 'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || '' } }).then(async r => {
+  restoreTrustedSession().then(ok => { if (!ok) throw new Error('session'); return fetch(base() + '/api/me', { headers: { Authorization: `Bearer ${token()}`, 'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || '' } }); }).then(async r => {
     if (!r.ok) throw new Error('session');
     const data = await r.json(); sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
     $('[data-va-name]').forEach(el => { el.textContent = [data.user.first_name, data.user.last_name].filter(Boolean).join(' ') || data.user.name || data.user.username; });
