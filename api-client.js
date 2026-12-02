@@ -2,7 +2,7 @@
   'use strict';
 
   const cfg = window.VA_CONFIG || {};
-  const BASE = String(cfg.apiBaseURL || 'https://vacadmiv1srvrr.onrender.com').trim().replace(/\/+$/, '');
+  const BASE = String(cfg.apiBaseURL || '').trim().replace(/\/+$/, '');
   let PATH = String(cfg.apiPath || '/action').trim();
   if (!PATH.startsWith('/')) PATH = `/${PATH}`;
   PATH = PATH.replace(/\/{2,}/g, '/');
