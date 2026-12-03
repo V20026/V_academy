@@ -1,0 +1,4 @@
+/* Shared typography only; intentionally does not alter authentication layout or behavior. */
+html, body, body *, button, input, textarea, select {
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif !important;
+}

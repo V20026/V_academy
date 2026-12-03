@@ -6,38 +6,10 @@
   const STATE_KEY = 'va.curriculum.progress.v8';
   const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const $ = (selector) => document.querySelectorAll(selector);
-  const readUser = () => { try { return JSON.parse(sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY) || 'null'); } catch { return null; } };
+  const readUser = () => { try { return JSON.parse(sessionStorage.getItem(USER_KEY) || 'null'); } catch { return null; } };
   const readState = () => { try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; } };
-  const API_BASE = String(window.VA_CONFIG?.apiBaseURL || 'https://v-academy-backend-5x3s.onrender.com').replace(/\/+$/, '');
-  const base = () => API_BASE;
-  // Repair stale API addresses left by older versions of the site.
-  try { localStorage.setItem(API_KEY, API_BASE); } catch (_) {}
+  const base = () => (localStorage.getItem(API_KEY) || window.VA_CONFIG?.apiBaseURL || '').replace(/\/$/, '');
   const token = () => sessionStorage.getItem(TOKEN_KEY) || '';
-  const trustedToken = localStorage.getItem('va.auth.trusted.v1') || '';
-  async function restoreTrustedSession(force = false) {
-    if (token() && !force) return true;
-    const deviceId = localStorage.getItem('va.device.id.v8') || '';
-    if (!trustedToken || !deviceId || !base()) return false;
-    let response;
-    try {
-      response = await fetch(base() + '/api/auth/device/restore', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-VA-Device-ID': deviceId },
-        body: JSON.stringify({ device_id: deviceId, trusted_token: trustedToken })
-      });
-    } catch (_) {
-      throw new Error('network');
-    }
-    if (response.status === 400 || response.status === 401) return false;
-    if (!response.ok) throw new Error(`server:${response.status}`);
-    try {
-      const data = await response.json();
-      if (!data.token || !data.user) return false;
-      sessionStorage.setItem(TOKEN_KEY, data.token);
-      sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
-      localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-      return true;
-    } catch (_) { return false; }
-  }
   const user = readUser();
   window.VAPortal = {
     getProfile: () => { const u = readUser(); return u ? { displayName: [u.first_name, u.last_name].filter(Boolean).join(' '), username: u.username, role: u.role } : null; },
@@ -50,10 +22,7 @@
     }
   };
 
-  // Only protected portal pages require an API base at this stage.
-  // A trusted-device token alone is NOT proof of a valid session: it must
-  // first be exchanged by restoreTrustedSession() below.
-  if (path !== 'signup.html' && !base()) {
+  if (path !== 'signup.html' && (!user || !token() || !base())) {
     try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
     location.replace('signup.html');
     return;
@@ -111,61 +80,16 @@
       }
     }
   }
-  (async () => {
-    // Do not run protected-page session validation on the signup screen.
-    if (path === 'signup.html') return;
-
-    try {
-      const restored = await restoreTrustedSession();
-      if (!restored || !token()) throw new Error('session');
-
-      let response = await fetch(base() + '/api/me', {
-        headers: {
-          Authorization: `Bearer ${token()}`,
-          'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || ''
-        }
-      });
-      // An expired short-lived session can be renewed using the account-specific
-      // trusted-device token without asking the learner to sign in again.
-      if (response.status === 401) {
-        sessionStorage.removeItem(TOKEN_KEY);
-        sessionStorage.removeItem(USER_KEY);
-        if (await restoreTrustedSession(true)) {
-          response = await fetch(base() + '/api/me', {
-            headers: {
-              Authorization: `Bearer ${token()}`,
-              'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || ''
-            }
-          });
-        }
-      }
-      if (response.status === 401) throw new Error('session');
-      if (!response.ok) throw new Error(`server:${response.status}`);
-
-      const data = await response.json();
-      if (!data || !data.user) throw new Error('session');
-      sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
-      localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-
-      const displayName = [data.user.first_name, data.user.last_name].filter(Boolean).join(' ')
-        || data.user.name || data.user.username || 'کاربر';
-      $('[data-va-name]').forEach(el => { el.textContent = displayName; });
-      $('[data-va-avatar]').forEach(el => { el.textContent = initials(displayName); });
-      await refreshProgress();
-    } catch (error) {
-      if (error?.message === 'session') {
-        sessionStorage.removeItem(TOKEN_KEY);
-        sessionStorage.removeItem(USER_KEY);
-        // The session and trusted-device credential were both rejected.
-        localStorage.removeItem('va.auth.trusted.v1');
-        try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
-        location.replace('signup.html');
-      } else {
-        // Network errors and temporary 5xx responses must not log a learner out.
-        console.warn('[V ACADEMY] Session check temporarily failed; credentials were preserved.', error?.message || error);
-        window.VAPortal.toast('ارتباط با سرور موقتاً ناپایدار است؛ نشست شما حفظ شد. صفحه را کمی بعد تازه‌سازی کنید.');
-      }
-    }
-  })();
+  fetch(base() + '/api/me', { headers: { Authorization: `Bearer ${token()}`, 'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || '' } }).then(async r => {
+    if (!r.ok) throw new Error('session');
+    const data = await r.json(); sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    $('[data-va-name]').forEach(el => { el.textContent = [data.user.first_name, data.user.last_name].filter(Boolean).join(' ') || data.user.name || data.user.username; });
+    $('[data-va-avatar]').forEach(el => { el.textContent = initials([data.user.first_name, data.user.last_name].filter(Boolean).join(' ') || data.user.name); });
+    await refreshProgress();
+  }).catch(() => {
+    sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(USER_KEY);
+    try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
+    location.replace('signup.html');
+  });
   window.addEventListener('focus', refreshProgress);
 })();

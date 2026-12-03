@@ -1,9 +1,2 @@
-/* Public V ACADEMY API endpoint. No secrets belong in this file. */
-(() => {
-  'use strict';
-  const apiBaseURL = 'https://v-academy-backend-5x3s.onrender.com';
-  window.VA_CONFIG = { apiBaseURL, apiPath: '/action' };
-  // Older releases stored a configurable API address. Keep it synchronized
-  // so every legacy page talks to the same backend as the sign-in page.
-  try { localStorage.setItem('va.api.base.v8', apiBaseURL); } catch (_) {}
-})();
+/* Public API endpoint only. Never place passwords, API secrets or private tokens here. */
+window.VA_CONFIG = { apiBaseURL: 'https://vacadmiv1srvrr.onrender.com' };

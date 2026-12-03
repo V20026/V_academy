@@ -2,8 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eef8ff"><title>ورود و ثبت‌نام | V ACADEMY</title>
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="auth-v8.css"><script defer src="config.js?v=20261203-sessionfix2"></script><script defer src="auth-v8.js?v=20261203-simple-auth2"></script>
-<link rel="stylesheet" href="v14-polish.css">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="auth-v8.css"><link rel="stylesheet" href="font-unify.css"><script defer src="config.js"></script><script defer src="auth-v8.js"></script>
 </head>
 <body class="va-auth-page">
 <main class="auth-shell">
@@ -11,27 +10,23 @@
   <section class="auth-card">
     <div class="auth-visual" aria-hidden="true"><div class="auth-orbit auth-orbit-a"></div><div class="auth-orbit auth-orbit-b"></div><div class="auth-core">V</div><span class="auth-node n1"></span><span class="auth-node n2"></span><span class="auth-node n3"></span><span class="auth-visual-caption">LEARN · EXPLORE · EXCEL</span></div>
     <div class="auth-content">
-      <div class="auth-eyebrow">WELCOME TO V ACADEMY</div><h1>به V ACADEMY خوش آمدید.</h1><p class="auth-intro">برای دسترسی به حساب خود وارد شوید یا حساب کاربری جدید بسازید.</p>
-      <div class="auth-tabs" role="tablist"><button class="active" id="loginTab" type="button" role="tab" aria-selected="true">ورود</button><button id="registerTab" type="button" role="tab" aria-selected="false">ثبت‌نام</button></div>
+      <div class="auth-eyebrow">WELCOME TO V ACADEMY</div><h1>سلام، به آکادمی دانش خوش آمدی.</h1><p class="auth-intro">برای ورود به مسیر یادگیری، وارد حساب خود شو یا با کد دعوت یک حساب جدید بساز.</p><p class="auth-network-note">در برخی شبکه‌ها ممکن است برای اتصال نخست به ابزار تغییر مسیر نیاز باشد؛ دسترسی بعدی بدون آن به وضعیت سرور و شبکه بستگی دارد.</p>
+      <div class="auth-tabs" role="tablist"><button class="active" id="loginTab" type="button" role="tab" aria-selected="true">ورود به حساب</button><button id="registerTab" type="button" role="tab" aria-selected="false">ثبت‌نام جدید</button></div>
       <form id="loginForm" class="auth-form">
-        <label>نام کاربری یا ایمیل<input name="identifier" required maxlength="254" autocomplete="username" placeholder="نام کاربری یا name@example.com" dir="ltr"></label>
-        <label>رمز عبور<input name="password" type="password" required maxlength="128" autocomplete="current-password" placeholder="رمز عبور"></label>
-        <button class="auth-primary" type="submit">ورود <span>←</span></button>
+        <label>نام کاربری<input name="username" required minlength="3" maxlength="32" autocomplete="username" placeholder="نام کاربری" dir="ltr"></label>
+        <label>گذرواژه<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password" placeholder="گذرواژهٔ حساب"></label>
+        <button class="auth-primary" type="submit">ورود امن <span>←</span></button>
       </form>
       <form id="registerForm" class="auth-form" hidden>
-        <label>نام کاربری یکتا<input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" autocomplete="username" dir="ltr" placeholder="مثلاً user_2026"><small>نام کاربری باید یکتا باشد.</small></label>
-        <label>ایمیل<input name="email" type="email" required maxlength="254" autocomplete="email" dir="ltr" placeholder="name@example.com"></label>
-        <label>رمز عبور<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="حداقل ۱۲ کاراکتر"></label>
-        <label>تکرار رمز عبور<input name="confirm_password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="رمز عبور را دوباره وارد کنید"></label>
-        <button class="auth-primary" type="submit">ایجاد حساب <span>←</span></button>
-      </form>
-      <form id="otpForm" class="auth-form" hidden>
-        <label>کد تأیید ایمیل<input name="code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="one-time-code" dir="ltr" placeholder="000000"></label>
-        <button class="auth-primary" type="submit">تأیید و ادامه <span>←</span></button>
-        <button id="otpBack" class="auth-secondary" type="button">بازگشت</button>
-        <p class="auth-fixed-note">کد امنیتی ارسال‌شده به ایمیل را وارد کنید.</p>
+        <div class="auth-form-grid"><label>نام<input name="first_name" required minlength="2" maxlength="50" autocomplete="given-name"></label><label>نام خانوادگی<input name="last_name" required minlength="2" maxlength="60" autocomplete="family-name"></label></div>
+        <label>نام کاربری یکتا<input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" autocomplete="username" dir="ltr" placeholder="مثلاً ahmad_2026"><small>نام کاربری باید یکتا باشد؛ نام‌های تکراری حتی با تفاوت حروف بزرگ و کوچک پذیرفته نمی‌شوند. پس از ثبت‌نام قابل تغییر نیست.</small></label>
+        <label>گذرواژه<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+        <label>کد دعوت یک‌بارمصرف<input name="invite_code" required autocomplete="off" dir="ltr" placeholder="کد را از آکادمی دریافت کن"></label>
+        <button class="auth-primary" type="submit">ساخت حساب و ورود <span>←</span></button>
+        <p class="auth-fixed-note">نام و نام خانوادگی و نام کاربری پس از ساخت حساب ثابت می‌مانند. گذرواژه از بخش پروفایل قابل تغییر است.</p>
       </form>
       <div id="authMessage" class="auth-message" role="status" aria-live="polite"></div>
+      <details class="auth-api-settings"><summary>تنظیم اتصال سرویس</summary><label>نشانی API بک‌اند<input id="apiBase" type="url" placeholder="https://api.example.com" dir="ltr"></label><small>برای ورود و ثبت‌نام واقعی، بک‌اند V ACADEMY باید راه‌اندازی شده باشد.</small></details>
       <footer class="auth-footer"><a href="https://t.me/V_academy_TL" target="_blank" rel="noopener" aria-label="کانال تلگرام V ACADEMY"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 4.3 18.5 19c-.2 1-1 1.2-1.8.7l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.3L6 12.2 1.1 10.7c-1-.3-1-1 .2-1.5L20.1 2c.9-.3 1.8.2 1.6 2.3Z"/></svg>کانال تلگرام</a><span>© تمامی حقوق مادی و معنوی متعلق به V ACADEMY است.</span></footer>
     </div>
   </section>
