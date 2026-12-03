@@ -41,7 +41,10 @@
     }
   };
 
-  if (path !== 'signup.html' && (!base() || (!token() && !trustedToken))) {
+  // Only protected portal pages require an API base at this stage.
+  // A trusted-device token alone is NOT proof of a valid session: it must
+  // first be exchanged by restoreTrustedSession() below.
+  if (path !== 'signup.html' && !base()) {
     try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
     location.replace('signup.html');
     return;
@@ -99,16 +102,40 @@
       }
     }
   }
-  restoreTrustedSession().then(ok => { if (!ok) throw new Error('session'); return fetch(base() + '/api/me', { headers: { Authorization: `Bearer ${token()}`, 'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || '' } }); }).then(async r => {
-    if (!r.ok) throw new Error('session');
-    const data = await r.json(); sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
-    $('[data-va-name]').forEach(el => { el.textContent = [data.user.first_name, data.user.last_name].filter(Boolean).join(' ') || data.user.name || data.user.username; });
-    $('[data-va-avatar]').forEach(el => { el.textContent = initials([data.user.first_name, data.user.last_name].filter(Boolean).join(' ') || data.user.name); });
-    await refreshProgress();
-  }).catch(() => {
-    sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(USER_KEY);
-    try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
-    location.replace('signup.html');
-  });
+  (async () => {
+    // Do not run protected-page session validation on the signup screen.
+    if (path === 'signup.html') return;
+
+    try {
+      const restored = await restoreTrustedSession();
+      if (!restored || !token()) throw new Error('session');
+
+      const response = await fetch(base() + '/api/me', {
+        headers: {
+          Authorization: `Bearer ${token()}`,
+          'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || ''
+        }
+      });
+      if (!response.ok) throw new Error('session');
+
+      const data = await response.json();
+      if (!data || !data.user) throw new Error('session');
+      sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+
+      const displayName = [data.user.first_name, data.user.last_name].filter(Boolean).join(' ')
+        || data.user.name || data.user.username || 'کاربر';
+      $('[data-va-name]').forEach(el => { el.textContent = displayName; });
+      $('[data-va-avatar]').forEach(el => { el.textContent = initials(displayName); });
+      await refreshProgress();
+    } catch (_) {
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(USER_KEY);
+      // A stale trusted token must not cause an endless redirect/restore loop.
+      localStorage.removeItem('va.auth.trusted.v1');
+      try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
+      location.replace('signup.html');
+    }
+  })();
   window.addEventListener('focus', refreshProgress);
 })();
