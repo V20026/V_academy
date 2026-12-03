@@ -66,18 +66,27 @@
   $('[data-va-nav]').forEach(el => { const target = el.getAttribute('href')?.split('?')[0]; if (target === path) el.classList.add('active'); });
   $('[data-va-telegram]').forEach(a => { a.href = 'https://t.me/V_academy_TL'; a.target = '_blank'; a.rel = 'noopener noreferrer'; });
 
-  // Add the two core intellectual areas to every standard portal navigation, without duplicating existing links.
+  // Keep the top navigation compact: V AI and the V12 progress center live under one menu.
   document.querySelectorAll('.va-nav').forEach(nav => {
-    const extra = [
-      ['v-ai.html', 'دستیار V AI'],
-      ['articles.html', 'مقالات علمی'],
-      ['v12.html', 'مرکز پیشرفت V12']
-    ];
-    for (const [href, label] of extra) {
-      if (!nav.querySelector(`a[href="${href}"]`)) {
-        const a = document.createElement('a'); a.href = href; a.textContent = label; a.setAttribute('data-va-nav', ''); nav.append(a);
-      }
+    const existing = nav.querySelector('.va-nav-more');
+    if (existing) return;
+    // Remove legacy direct links if an older page already included them.
+    nav.querySelectorAll('a[href="v-ai.html"],a[href="v12.html"]').forEach(a => a.remove());
+    const details = document.createElement('details');
+    details.className = 'va-nav-more';
+    const summary = document.createElement('summary');
+    summary.textContent = 'بیشتر';
+    const menu = document.createElement('div');
+    menu.className = 'va-nav-more-menu';
+    for (const [href, label] of [['v-ai.html', 'دستیار V AI'], ['v12.html', 'مرکز پیشرفت V12']]) {
+      const a = document.createElement('a');
+      a.href = href; a.textContent = label; a.setAttribute('data-va-nav', '');
+      menu.append(a);
     }
+    details.append(summary, menu);
+    nav.append(details);
+    const active = menu.querySelector(`a[href="${path}"]`);
+    if (active) { active.classList.add('active'); details.open = true; }
   });
   document.querySelectorAll('.va-footer-links').forEach(host => {
     for (const [href, label] of [['v-ai.html', 'دستیار V AI'], ['articles.html', 'مقالات علمی'], ['v12.html', 'مرکز پیشرفت V12']]) {
