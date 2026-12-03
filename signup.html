@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eef8ff"><title>ورود و ثبت‌نام | V ACADEMY</title>
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="auth-v8.css"><script defer src="config.js?v=20261202-authfix"></script><script defer src="auth-v8.js?v=20261202-authfix"></script>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="auth-v8.css"><script defer src="config.js?v=20261203-auth-rebuild1"></script><script defer src="auth-v8.js?v=20261203-auth-rebuild1"></script>
 <link rel="stylesheet" href="v14-polish.css">
 </head>
 <body class="va-auth-page">
@@ -14,9 +14,8 @@
       <div class="auth-eyebrow">WELCOME TO V ACADEMY</div><h1>به V ACADEMY خوش آمدید.</h1><p class="auth-intro">برای دسترسی به حساب خود وارد شوید یا حساب کاربری جدید بسازید.</p>
       <div class="auth-tabs" role="tablist"><button class="active" id="loginTab" type="button" role="tab" aria-selected="true">ورود</button><button id="registerTab" type="button" role="tab" aria-selected="false">ثبت‌نام</button></div>
       <form id="loginForm" class="auth-form">
-        <label>نام کاربری<input name="username" required minlength="3" maxlength="32" autocomplete="username" placeholder="نام کاربری" dir="ltr"></label>
-        <label>ایمیل<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" dir="ltr"></label>
-        <label>رمز عبور<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password" placeholder="رمز عبور"></label>
+        <label>نام کاربری یا ایمیل<input name="identifier" required maxlength="254" autocomplete="username" placeholder="نام کاربری یا name@example.com" dir="ltr"></label>
+        <label>رمز عبور<input name="password" type="password" required maxlength="128" autocomplete="current-password" placeholder="رمز عبور"></label>
         <button class="auth-primary" type="submit">ورود <span>←</span></button>
       </form>
       <form id="registerForm" class="auth-form" hidden>
