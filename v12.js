@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const TOKEN='va.auth.token.v8', DEVICE='va.device.id.v8', APIKEY='va.api.base.v8';
-const apiBase=(localStorage.getItem(APIKEY)||window.VA_CONFIG?.apiBaseURL||'').replace(/\/$/,'');
+const apiBase=(window.VA_CONFIG?.apiBaseURL||'https://v-academy-backend-5x3s.onrender.com').replace(/\/$/,'');
 const token=sessionStorage.getItem(TOKEN)||'',device=localStorage.getItem(DEVICE)||'';
 const $=s=>document.querySelector(s), fa=n=>Number(n||0).toLocaleString('fa-IR');
 let isTeacher=false;

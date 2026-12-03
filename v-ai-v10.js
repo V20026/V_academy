@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], TOKEN='va.auth.token.v8';
-const base=()=>localStorage.getItem('va.api.base.v8')||window.VA_CONFIG?.apiBaseURL||'';
+const base=()=>window.VA_CONFIG?.apiBaseURL||'https://v-academy-backend-5x3s.onrender.com';
 const token=()=>sessionStorage.getItem(TOKEN);
 const headers=()=>({'Content-Type':'application/json',Authorization:`Bearer ${token()}`,'X-VA-Device-ID':localStorage.getItem('va.device.id.v8')||''});
 const state={catalog:[],plan:[],quiz:null};

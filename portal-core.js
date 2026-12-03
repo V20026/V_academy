@@ -8,19 +8,28 @@
   const $ = (selector) => document.querySelectorAll(selector);
   const readUser = () => { try { return JSON.parse(sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY) || 'null'); } catch { return null; } };
   const readState = () => { try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; } };
-  const base = () => (localStorage.getItem(API_KEY) || window.VA_CONFIG?.apiBaseURL || '').replace(/\/$/, '');
+  const API_BASE = String(window.VA_CONFIG?.apiBaseURL || 'https://v-academy-backend-5x3s.onrender.com').replace(/\/+$/, '');
+  const base = () => API_BASE;
+  // Repair stale API addresses left by older versions of the site.
+  try { localStorage.setItem(API_KEY, API_BASE); } catch (_) {}
   const token = () => sessionStorage.getItem(TOKEN_KEY) || '';
   const trustedToken = localStorage.getItem('va.auth.trusted.v1') || '';
-  async function restoreTrustedSession() {
-    if (token()) return true;
+  async function restoreTrustedSession(force = false) {
+    if (token() && !force) return true;
     const deviceId = localStorage.getItem('va.device.id.v8') || '';
     if (!trustedToken || !deviceId || !base()) return false;
+    let response;
     try {
-      const response = await fetch(base() + '/api/auth/device/restore', {
+      response = await fetch(base() + '/api/auth/device/restore', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-VA-Device-ID': deviceId },
         body: JSON.stringify({ device_id: deviceId, trusted_token: trustedToken })
       });
-      if (!response.ok) return false;
+    } catch (_) {
+      throw new Error('network');
+    }
+    if (response.status === 400 || response.status === 401) return false;
+    if (!response.ok) throw new Error(`server:${response.status}`);
+    try {
       const data = await response.json();
       if (!data.token || !data.user) return false;
       sessionStorage.setItem(TOKEN_KEY, data.token);
@@ -110,13 +119,28 @@
       const restored = await restoreTrustedSession();
       if (!restored || !token()) throw new Error('session');
 
-      const response = await fetch(base() + '/api/me', {
+      let response = await fetch(base() + '/api/me', {
         headers: {
           Authorization: `Bearer ${token()}`,
           'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || ''
         }
       });
-      if (!response.ok) throw new Error('session');
+      // An expired short-lived session can be renewed using the account-specific
+      // trusted-device token without asking the learner to sign in again.
+      if (response.status === 401) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(USER_KEY);
+        if (await restoreTrustedSession(true)) {
+          response = await fetch(base() + '/api/me', {
+            headers: {
+              Authorization: `Bearer ${token()}`,
+              'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || ''
+            }
+          });
+        }
+      }
+      if (response.status === 401) throw new Error('session');
+      if (!response.ok) throw new Error(`server:${response.status}`);
 
       const data = await response.json();
       if (!data || !data.user) throw new Error('session');
@@ -128,13 +152,19 @@
       $('[data-va-name]').forEach(el => { el.textContent = displayName; });
       $('[data-va-avatar]').forEach(el => { el.textContent = initials(displayName); });
       await refreshProgress();
-    } catch (_) {
-      sessionStorage.removeItem(TOKEN_KEY);
-      sessionStorage.removeItem(USER_KEY);
-      // A stale trusted token must not cause an endless redirect/restore loop.
-      localStorage.removeItem('va.auth.trusted.v1');
-      try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
-      location.replace('signup.html');
+    } catch (error) {
+      if (error?.message === 'session') {
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(USER_KEY);
+        // The session and trusted-device credential were both rejected.
+        localStorage.removeItem('va.auth.trusted.v1');
+        try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
+        location.replace('signup.html');
+      } else {
+        // Network errors and temporary 5xx responses must not log a learner out.
+        console.warn('[V ACADEMY] Session check temporarily failed; credentials were preserved.', error?.message || error);
+        window.VAPortal.toast('ارتباط با سرور موقتاً ناپایدار است؛ نشست شما حفظ شد. صفحه را کمی بعد تازه‌سازی کنید.');
+      }
     }
   })();
   window.addEventListener('focus', refreshProgress);
