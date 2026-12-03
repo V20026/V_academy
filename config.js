@@ -1,2 +1,8 @@
-/* Public API endpoint only. Never place passwords, API secrets or private tokens here. */
-window.VA_CONFIG = { apiBaseURL: 'https://vacadmiv1srvrr.onrender.com' };
+/* Public V ACADEMY API endpoint. No secrets belong in this file. */
+(() => {
+  'use strict';
+  const apiBaseURL = 'https://v-academy-backend-5x3s.onrender.com';
+  window.VA_CONFIG = { apiBaseURL: 'https://v-academy-backend-5x3s.onrender.com', apiPath: '/action' };
+  // Keep legacy portal pages synchronized with the same backend.
+  try { localStorage.setItem('va.api.base.v8', apiBaseURL); } catch (_) {}
+})();
