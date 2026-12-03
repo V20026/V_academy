@@ -207,7 +207,7 @@
       button.classList.toggle('is-current',i===currentIndex);
       button.disabled=i>unlocked;
       button.setAttribute('aria-current',i===currentIndex?'step':'false');
-      const status=$('.module-state',button); if(status) status.textContent=state.completed.includes(i)?'تکمیل':String(i+1).padStart(2,'0');
+      const status=$('.module-state',button); if(status) status.textContent=state.completed.includes(i)?'✓':String(i+1).padStart(2,'0');
     });
   }
   function buildModuleList(){

@@ -108,7 +108,7 @@
     course.lessons.forEach((lesson, i) => {
       const count = lesson.stages.filter(s => state.stages[`${lesson.id}:${s.id}`]).length;
       const btn = document.createElement('button'); btn.className = `overview-lesson ${count === 3 ? 'is-complete' : ''}`; btn.type = 'button';
-      btn.innerHTML = `<span class="lesson-num">PART ${String(i + 1).padStart(2,'0')}</span><span class="lesson-check">${count === 3 ? 'تکمیل' : ''}</span><b>${escapeHTML(lesson.title)}</b><small>${escapeHTML(lesson.subtitle)}</small><div class="mini-progress"><i style="width:${count/3*100}%"></i></div>`;
+      btn.innerHTML = `<span class="lesson-num">PART ${String(i + 1).padStart(2,'0')}</span><span class="lesson-check">${count === 3 ? '✓' : ''}</span><b>${escapeHTML(lesson.title)}</b><small>${escapeHTML(lesson.subtitle)}</small><div class="mini-progress"><i style="width:${count/3*100}%"></i></div>`;
       btn.addEventListener('click', () => openLesson(i, 0)); host.append(btn);
     });
   }
@@ -133,7 +133,7 @@
     course.lessons.forEach((lesson, i) => {
       const done = lessonCompleted(lesson); const count = lesson.stages.filter(st => state.stages[`${lesson.id}:${st.id}`]).length;
       const btn = document.createElement('button'); btn.className = `outline-lesson ${i === currentLesson ? 'active' : ''} ${done ? 'done' : ''}`; btn.type = 'button';
-      btn.innerHTML = `<span class="outline-index">${done ? 'کامل' : String(i+1).padStart(2,'0')}</span><span class="outline-text"><b>${escapeHTML(lesson.title)}</b><small>${fmt(count)} از ۳ مرحله · ${fmt(lesson.minutes)} دقیقه</small></span><span class="outline-state">${done ? 'تکمیل‌شده' : ''}</span>`;
+      btn.innerHTML = `<span class="outline-index">${done ? '✓' : String(i+1).padStart(2,'0')}</span><span class="outline-text"><b>${escapeHTML(lesson.title)}</b><small>${fmt(count)} از ۳ مرحله · ${fmt(lesson.minutes)} دقیقه</small></span><span class="outline-state">${done ? '✓' : ''}</span>`;
       btn.addEventListener('click', () => openLesson(i, 0)); host.append(btn);
     });
   }
@@ -152,7 +152,7 @@
     const tabs = $('#stageTabs'); tabs.innerHTML = '';
     lesson.stages.forEach((s,i) => {
       const b = document.createElement('button'); b.type='button'; b.className = `stage-tab ${i===currentStage?'active':''} ${state.stages[`${lesson.id}:${s.id}`]?'done':''}`;
-      b.innerHTML = `<b>${i===0?'۱. کشف':i===1?'۲. فهم عمیق':'۳. تمرین'} ${state.stages[`${lesson.id}:${s.id}`]?'<span class="stage-check">تکمیل‌شده</span>':''}</b><small>${fmt(s.minutes)} دقیقه · ${escapeHTML(s.label)}</small>`;
+      b.innerHTML = `<b>${i===0?'۱. کشف':i===1?'۲. فهم عمیق':'۳. تمرین'} ${state.stages[`${lesson.id}:${s.id}`]?'<span class="stage-check">✓</span>':''}</b><small>${fmt(s.minutes)} دقیقه · ${escapeHTML(s.label)}</small>`;
       b.addEventListener('click',()=>{currentStage=i;state.current={lessonId:lesson.id,stageId:s.id};saveState();renderReader();}); tabs.append(b);
     });
     $('#stageContent').innerHTML = renderStageHTML(stage);
@@ -163,7 +163,7 @@
     const done = !!state.stages[`${lesson.id}:${stage.id}`];
     const allActivities = lessonActivityDone(lesson);
     $('#stageComplete').disabled = done || (showActivities && !allActivities);
-    $('#stageComplete').textContent = done ? 'این مرحله ثبت شده' : showActivities && !allActivities ? 'ابتدا هر دو فعالیت را کامل کن' : 'ثبت تکمیل مرحله ←';
+    $('#stageComplete').textContent = done ? 'این مرحله ثبت شده ✓' : showActivities && !allActivities ? 'ابتدا هر دو فعالیت را کامل کن' : 'ثبت تکمیل مرحله ←';
     $('#stagePrev').disabled = currentLesson === 0 && currentStage === 0;
     $('#stageNext').hidden = !done;
     $('#stageNext').textContent = currentStage < 2 ? 'مرحلهٔ بعد ←' : currentLesson < 9 ? 'قسمت بعد ←' : 'پروژه و آزمون نهایی ←';
@@ -218,7 +218,7 @@
     lesson.activities.forEach((activity, idx) => {
       const saved = state.activities[`${lesson.id}:${activity.id}`];
       const card = document.createElement('article'); card.className = `activity-card ${saved?.done?'complete':''}`; card.id = `activity-${activity.id}`;
-      const h = document.createElement('h3'); h.textContent = `${idx+1}. ${activity.title}${saved?.done?' · تکمیل شد':''}`; card.append(h);
+      const h = document.createElement('h3'); h.textContent = `${idx+1}. ${activity.title}${saved?.done?' · تکمیل شد ✓':''}`; card.append(h);
       const p = document.createElement('p'); p.textContent = activity.prompt; card.append(p);
       const control = document.createElement('div'); control.className = 'activity-dynamic'; card.append(control);
       const feedback = document.createElement('div'); feedback.className = 'activity-feedback'; feedback.setAttribute('aria-live','polite'); if(saved?.feedback) feedback.textContent = saved.feedback; card.append(feedback);
@@ -238,7 +238,7 @@
     state.attempts += 1; updateMastery(activity.concept, correct ? 10 : 3, correct);
     saveState();
     const card = $(`#activity-${activity.id}`); if(card) card.classList.add('complete');
-    const h = card?.querySelector('h3'); if(h && !h.textContent.includes('تکمیل شد')) h.textContent += ' · تکمیل شد';
+    const h = card?.querySelector('h3'); if(h && !h.textContent.includes('تکمیل شد')) h.textContent += ' · تکمیل شد ✓';
     feedbackText && showToast('فعالیت ثبت شد؛ بازخورد را مرور کن.');
     $('#stageComplete').disabled = !lessonActivityDone(lesson);
     if(lessonActivityDone(lesson)) $('#stageComplete').textContent = 'ثبت تکمیل مرحله ←';
@@ -317,7 +317,7 @@
     const level=score<=3?'A':score<=6?'B':'C';const levelLabel=level==='A'?'شروع از پایه':level==='B'?'آشنایی اولیه':'آشنایی بیشتر';
     state.placement={score,total:course.placement.length,level,levelLabel,weakConcepts:[...new Set(wrong)],answers,completedAt:new Date().toISOString(),version:course.version};saveState();
     const tips=wrong.length?wrong.slice(0,3).map(id=>conceptNames[id]||id):['مرور نکات تکمیلی','آزمون‌های موقعیتی'];
-    $('#placementQuestion').innerHTML=`<div class="placement-result"><div class="placement-symbol">V</div><span class="eyebrow">YOUR STARTING POINT</span><h2>مسیر پیشنهادی تو آماده است.</h2><div class="result-level">${escapeHTML(levelLabel)}</div><p>در ${fmt(score)} پرسش از ${fmt(course.placement.length)} پرسش پاسخ درست دادی. این نتیجه فقط برای انتخاب نوع توضیح و پیشنهاد مرور است؛ همهٔ ۱۰ قسمت برایت باز هستند.</p><div class="result-tips">${tips.map(t=>`<span>${escapeHTML(t)}</span>`).join('')}</div><button class="btn btn-gold" id="placementStartCourse">ورود به قسمت اول ←</button></div>`;
+    $('#placementQuestion').innerHTML=`<div class="placement-result"><div class="placement-symbol">✦</div><span class="eyebrow">YOUR STARTING POINT</span><h2>مسیر پیشنهادی تو آماده است.</h2><div class="result-level">${escapeHTML(levelLabel)}</div><p>در ${fmt(score)} پرسش از ${fmt(course.placement.length)} پرسش پاسخ درست دادی. این نتیجه فقط برای انتخاب نوع توضیح و پیشنهاد مرور است؛ همهٔ ۱۰ قسمت برایت باز هستند.</p><div class="result-tips">${tips.map(t=>`<span>${escapeHTML(t)}</span>`).join('')}</div><button class="btn btn-gold" id="placementStartCourse">ورود به قسمت اول ←</button></div>`;
     $('.placement-result').style.cssText='text-align:center;padding:25px 0';$('.result-level').style.cssText='display:inline-block;color:#e7c36d;border:1px solid rgba(231,195,109,.3);border-radius:10px;padding:9px 17px;margin:10px auto;font-size:13px';$('.placement-result p').style.cssText='font-size:10px;line-height:2.1;color:#a8bfd6;max-width:570px;margin:12px auto';$('.result-tips').style.cssText='display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:14px 0 20px';$$('.result-tips span').forEach(x=>x.style.cssText='padding:6px 10px;border-radius:20px;background:rgba(75,185,255,.08);border:1px solid rgba(75,185,255,.18);font-size:9px;color:#bddbf3');
     $('.quiz-progress-head').hidden=true;$('.quiz-progress').hidden=true;$('.quiz-actions').hidden=true;$('#placementStartCourse').addEventListener('click',()=>openLesson(0,0));updateOverviewStats();
     syncIfConnected().catch(()=>{});
@@ -450,8 +450,9 @@
   $('#exportProgress').addEventListener('click',exportProgress);$('#resetProgress').addEventListener('click',resetProgress);
   $('#accountButton').addEventListener('click',()=>{$('#accountModal').hidden=false;});$('#accountQuick').addEventListener('click',()=>{$('#accountModal').hidden=false;});$('#closeAccount').addEventListener('click',()=>$('#accountModal').hidden=true);
   $('#accountModal').addEventListener('click',e=>{if(e.target.id==='accountModal')$('#accountModal').hidden=true;});
-  $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=new FormData(e.currentTarget);const base=String(form.get('apiBase')).replace(/\/$/,'');localStorage.setItem(API_KEY,base);$('#accountStatus').textContent='در حال اتصال به سرور…';try{let deviceId=localStorage.getItem('va.device.id.v8');if(!deviceId){deviceId=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join(''));localStorage.setItem('va.device.id.v8',deviceId)}const res=await fetch(`${base}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json','X-VA-Device-ID':deviceId},body:JSON.stringify({username:String(form.get('username')).trim(),password:String(form.get('password')),device_id:deviceId})});const data=await res.json();if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);if(data.user?.role!=='student')throw new Error('این بخش برای حساب دانش‌آموزی است؛ مدیریت محتوا از Admin Studio انجام می‌شود.');sessionStorage.setItem(TOKEN_KEY,data.token);e.currentTarget.elements.password.value='';await loadRemoteCourse();ensureCourse();await hydrateFromServer();updateAccountUI();await syncIfConnected();}catch(err){$('#accountStatus').textContent=`اتصال برقرار نشد: ${err.message}`;}});
-  $('#logoutBackend').addEventListener('click',async()=>{try{if(sessionStorage.getItem(TOKEN_KEY))await apiFetch('/api/auth/logout',{method:'POST'});}catch{}sessionStorage.removeItem(TOKEN_KEY);updateAccountUI();$('#accountStatus').textContent='از حساب همگام‌سازی خارج شدی؛ ذخیرهٔ محلی فعال است.';});
+  $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=new FormData(e.currentTarget);const base=String(form.get('apiBase')).replace(/\/$/,'');localStorage.setItem(API_KEY,base);$('#accountStatus').textContent='در حال اتصال به سرور…';try{let deviceId=localStorage.getItem('va.device.id.v8');if(!deviceId){deviceId=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join(''));localStorage.setItem('va.device.id.v8',deviceId)}const res=await fetch(`${base}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json','X-VA-Device-ID':deviceId},body:JSON.stringify({username:String(form.get('username')).trim(),password:String(form.get('password')),device_id:deviceId})});const data=await res.json();if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);if(data.requires_email_verification){window.__vaSyncOtpChallenge=data.challenge_id;$('#syncOtpForm').hidden=false;$('#accountStatus').textContent=`کد تأیید به ${data.masked_email||'ایمیل شما'} ارسال شد.`;e.currentTarget.elements.password.value='';return;}if(data.user?.role!=='student')throw new Error('این بخش برای حساب دانش‌آموزی است؛ مدیریت محتوا از Admin Studio انجام می‌شود.');if(data.trusted_token)localStorage.setItem('va.auth.trusted.v1',data.trusted_token);sessionStorage.setItem(TOKEN_KEY,data.token);sessionStorage.setItem('va.auth.token.v8',data.token);sessionStorage.setItem('va.auth.user.v8',JSON.stringify(data.user));localStorage.setItem('va.auth.user.v8',JSON.stringify(data.user));e.currentTarget.elements.password.value='';await loadRemoteCourse();ensureCourse();await hydrateFromServer();updateAccountUI();await syncIfConnected();}catch(err){$('#accountStatus').textContent=`اتصال برقرار نشد: ${err.message}`;}});
+  $('#syncOtpForm').addEventListener('submit',async e=>{e.preventDefault();const code=String(new FormData(e.currentTarget).get('code')).trim();const challenge=window.__vaSyncOtpChallenge;if(!challenge)return;$('#accountStatus').textContent='در حال تأیید کد ایمیل…';try{const base=(localStorage.getItem(API_KEY)||window.VA_CONFIG?.apiBaseURL||'').replace(/\/$/,'');const deviceId=localStorage.getItem('va.device.id.v8')||'';const res=await fetch(`${base}/api/auth/login/verify`,{method:'POST',headers:{'Content-Type':'application/json','X-VA-Device-ID':deviceId},body:JSON.stringify({challenge_id:challenge,code})});const data=await res.json();if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);if(data.user?.role!=='student')throw new Error('این بخش برای حساب دانش‌آموزی است.');if(data.trusted_token)localStorage.setItem('va.auth.trusted.v1',data.trusted_token);sessionStorage.setItem(TOKEN_KEY,data.token);sessionStorage.setItem('va.auth.token.v8',data.token);sessionStorage.setItem('va.auth.user.v8',JSON.stringify(data.user));localStorage.setItem('va.auth.user.v8',JSON.stringify(data.user));window.__vaSyncOtpChallenge=null;$('#syncOtpForm').hidden=true;$('#accountStatus').textContent='ورود موفق؛ در حال همگام‌سازی…';await loadRemoteCourse();ensureCourse();await hydrateFromServer();updateAccountUI();await syncIfConnected();}catch(err){$('#accountStatus').textContent=`تأیید انجام نشد: ${err.message}`;}});
+  $('#logoutBackend').addEventListener('click',async()=>{try{if(sessionStorage.getItem(TOKEN_KEY))await apiFetch('/api/auth/logout',{method:'POST'});}catch{}sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem('va.auth.token.v8');localStorage.removeItem('va.auth.trusted.v1');updateAccountUI();$('#accountStatus').textContent='از حساب همگام‌سازی خارج شدی؛ ذخیرهٔ محلی فعال است.';});
   $('#mobileMenu').addEventListener('click',()=>{const open=$('#globalSidebar').classList.toggle('mobile-open');$('#mobileMenu').setAttribute('aria-expanded',String(open));});
   $('#projectChoices').addEventListener('click',e=>{const btn=e.target.closest('.project-choice');if(!btn)return;activeProject=btn.dataset.project;$$('.project-choice').forEach(x=>x.classList.toggle('selected',x===btn));$('.project-form').hidden=false;$('#projectFormTitle').textContent=activeProject==='classifier'?'طرح طبقه‌بند ساده':'طرح دستیار آموزشی';$('.project-form').scrollIntoView({behavior:'smooth',block:'center'});});
   $('#projectForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);state.project={type:activeProject,problem:String(f.get('problem')).slice(0,4000),data:String(f.get('data')).slice(0,4000),evaluation:String(f.get('evaluation')).slice(0,4000),responsible:f.get('responsible')==='on',savedAt:new Date().toISOString()};saveState();$('#finalQuiz').hidden=false;finalIndex=0;finalAnswers={};showFinalQuestion();$('#finalQuiz').scrollIntoView({behavior:'smooth',block:'start'});});

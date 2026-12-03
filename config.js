@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   const apiBaseURL = 'https://v-academy-backend-5x3s.onrender.com';
-  window.VA_CONFIG = { apiBaseURL: 'https://v-academy-backend-5x3s.onrender.com', apiPath: '/action' };
-  // Keep legacy portal pages synchronized with the same backend.
+  window.VA_CONFIG = { apiBaseURL, apiPath: '/action' };
+  // Older releases stored a configurable API address. Keep it synchronized
+  // so every legacy page talks to the same backend as the sign-in page.
   try { localStorage.setItem('va.api.base.v8', apiBaseURL); } catch (_) {}
 })();

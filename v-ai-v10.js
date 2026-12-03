@@ -1,70 +1,34 @@
 (()=>{'use strict';
-const $=s=>document.querySelector(s);
-const TOKEN='va.auth.token.v8';
-const token=()=>sessionStorage.getItem(TOKEN)||'';
-const apiBase=()=>String(localStorage.getItem('va.api.base.v8')||window.VA_CONFIG?.apiBaseURL||'').replace(/\/$/,'');
-const device=()=>localStorage.getItem('va.device.id.v8')||'';
-const state={sending:false,catalog:[]};
-const normalize=value=>String(value||'').toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F]/g,' ').replace(/\s+/g,' ').trim();
-function quickAnswer(question){const q=normalize(question),names=state.catalog.map(x=>x.title).filter(Boolean);if(/(v\s*academy|وی\s*آکادمی|وی\s*اکادمی)/u.test(q)&&/(چیست|چیه|معرفی|درباره|هدف)/u.test(q))return 'V ACADEMY یک محیط یادگیری فارسی برای کشف و یادگیری علوم، فناوری و مهارت‌های مختلف است. هر رشته مسیر مبتدی و پیشرفته، جلسه‌های مرحله‌بندی‌شده و ارزیابی مخصوص خودش را دارد.';if(/(چند رشته|چه رشته|رشته.?ها|فهرست رشته|لیست رشته)/u.test(q))return names.length?`در حال حاضر ${names.length.toLocaleString('fa-IR')} رشته در V ACADEMY وجود دارد:\n${names.map((name,i)=>`${(i+1).toLocaleString('fa-IR')}. ${name}`).join('\n')}`:'فهرست رشته‌ها را از صفحهٔ رشته‌های آموزشی ببین.';if(/(چطور|چگونه|از کجا).*(شروع|آغاز|یادگیری|درس)/u.test(q)||/(شروع کنم|شروع یادگیری)/u.test(q))return 'از صفحهٔ «رشته‌های آموزشی» یک موضوع انتخاب کن. می‌توانی از مسیر مبتدی شروع کنی یا آزمون تعیین سطح بدهی؛ سپس جلسهٔ اول را باز کن و مرحله‌ها را به‌ترتیب جلو ببر.';if(/(مبتدی|پیشرفته|سطح|تعیین سطح)/u.test(q)&&/(مسیر|آزمون|تفاوت|فرق|شروع|چیست|چیه)/u.test(q))return 'هر رشته دو مسیر دارد: مبتدی برای ساختن پایه‌ها و پیشرفته برای ادامهٔ عمیق‌تر. آزمون تعیین سطح فقط پیشنهاد می‌دهد و مانع انتخاب مسیر نمی‌شود.';if(/(جلسه|مرحله).*(چند|ساختار|چطور|فرق|تعداد)/u.test(q))return 'مسیر مبتدی هر رشته ۱۰ جلسه و هر جلسه ۳ مرحله دارد. مسیر پیشرفته ۲۰ جلسه و هر جلسه ۴ مرحله دارد.';if(/(گواهی|گواهینامه|مدرک)/u.test(q))return 'برای گواهی داخلی پایان رشته، باید ۸۰ مرحلهٔ مسیر پیشرفته را تکمیل کنی و در آزمون پایانی دست‌کم ۸۰ درصد بگیری. این گواهی داخلی V ACADEMY است و مدرک رسمی یا دانشگاهی نیست.';if(/(دستیار|v\s*ai|وی\s*ای\s*آی)/u.test(q))return 'V AI دستیار گفت‌وگویی V ACADEMY است. می‌توانی دربارهٔ آکادمی و رشته‌ها سؤال کنی یا برای یادگیری یک موضوع کمک بخواهی.';return null;}
-async function loadCatalog(){try{const r=await fetch(new URL('content/curriculum/catalog.json',document.baseURI));if(r.ok){const d=await r.json();state.catalog=Array.isArray(d.subjects)?d.subjects:[];}}catch{}}
-function api(path,options={}){
-  const headers={'Content-Type':'application/json','X-VA-Device-ID':device(),Authorization:`Bearer ${token()}`,...(options.headers||{})};
-  return fetch(apiBase()+path,{...options,headers}).then(async response=>{
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||`خطای سرور (${response.status})`);
-    return data;
-  });
-}
-function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
-function scrollBottom(){const host=$('#chatMessages');host.scrollTop=host.scrollHeight;}
-function addMessage(role,text){
-  const row=node('article',`vai-message ${role}`);
-  const avatar=node('span','vai-message-avatar',role==='assistant'?'V':'شما');
-  const content=node('div','vai-message-content');
-  const name=node('b','vai-message-name',role==='assistant'?'V AI':'شما');
-  const body=node('p','vai-message-text',String(text||''));
-  content.append(name,body);row.append(avatar,content);$('#chatMessages').append(row);scrollBottom();return row;
-}
-function setStatus(text,error=false){const status=$('#chatStatus');status.textContent=text;status.classList.toggle('error',error);}
-function setBusy(busy){state.sending=busy;$('#sendMessage').disabled=busy;$('#chatInput').disabled=busy;$('#sendMessage').classList.toggle('is-busy',busy);}
-function showWelcome(){const w=$('#chatWelcome');if(w)w.hidden=false;}
-function hideWelcome(){const w=$('#chatWelcome');if(w)w.hidden=true;}
-function loadingBubble(){
-  const row=node('article','vai-message assistant vai-pending');
-  row.append(node('span','vai-message-avatar','V'));
-  const content=node('div','vai-message-content');content.append(node('b','vai-message-name','V AI'));
-  const dots=node('span','vai-typing','');for(let i=0;i<3;i++)dots.append(node('i',''));
-  content.append(dots);row.append(content);$('#chatMessages').append(row);scrollBottom();return row;
-}
-async function send(text){
-  const question=String(text||'').trim();if(question.length<3||state.sending)return;
-  if(!token()){setStatus('برای ادامه ابتدا وارد حساب شو.',true);return;}
-  hideWelcome();addMessage('user',question);$('#chatInput').value='';$('#chatInput').style.height='auto';
-  const localAnswer=quickAnswer(question);
-  if(localAnswer){addMessage('assistant',localAnswer);setStatus('');$('#chatInput').focus();api('/api/v-ai/coach',{method:'POST',body:JSON.stringify({subject_id:'general-ai',question})}).catch(()=>{});return;}
-  setBusy(true);setStatus('در حال پاسخ‌گویی…');const pending=loadingBubble();
-  try{
-    const result=await api('/api/v-ai/coach',{method:'POST',body:JSON.stringify({subject_id:'general-ai',question})});
-    pending.remove();addMessage('assistant',result.answer||'پاسخی دریافت نشد. دوباره تلاش کن.');setStatus('');
-  }catch(error){pending.remove();addMessage('assistant','فعلاً نتونستم پاسخ بدم. دوباره تلاش کن.');setStatus('ارسال پیام ناموفق بود.',true);}
-  finally{setBusy(false);$('#chatInput').focus();}
-}
-async function loadHistory(){
-  if(!token())return;
-  try{
-    const result=await api('/api/v-ai/history');
-    const items=(result.history||[]).filter(item=>item.subjectId==='general-ai').reverse();
-    if(!items.length)return;
-    hideWelcome();
-    for(const item of items){addMessage('user',item.question);addMessage('assistant',item.response?.answer||'');}
-    setStatus('');
-  }catch{setStatus('');}
-}
-const form=$('#chatForm'),input=$('#chatInput');
-form.addEventListener('submit',event=>{event.preventDefault();send(input.value);});
-input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit();}});
-input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px';});
-document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>send(button.dataset.prompt)));
-loadCatalog();loadHistory();
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], TOKEN='va.auth.token.v8';
+const base=()=>window.VA_CONFIG?.apiBaseURL||'https://v-academy-backend-5x3s.onrender.com';
+const token=()=>sessionStorage.getItem(TOKEN);
+const headers=()=>({'Content-Type':'application/json',Authorization:`Bearer ${token()}`,'X-VA-Device-ID':localStorage.getItem('va.device.id.v8')||''});
+const state={catalog:[],plan:[],quiz:null};
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
+function status(message,error=false){const n=$('#v10Status');n.textContent=message;n.classList.toggle('error',error);}
+async function api(path,options={}){const r=await fetch(base()+path,{...options,headers:{...headers(),...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||`خطای سرور (${r.status})`);return d;}
+function needAuth(){if(!token()){status('برای استفاده از امکانات شخصی V AI ابتدا وارد حساب شو.',true);return false;}return true;}
+function fillSubjects(){['#subjectSelect','#quizSubject','#essaySubject'].forEach(sel=>{const node=$(sel);if(!node)return;node.replaceChildren();if(sel==='#subjectSelect'){const general=el('option','','پرسش عمومی (همه موضوعات)');general.value='general-ai';node.append(general);}state.catalog.forEach(s=>{const o=el('option','',s.title);o.value=s.id;node.append(o);});});}
+async function init(){if(!needAuth())return;try{const d=await api('/api/curriculum');state.catalog=d.catalog?.subjects||[];fillSubjects();const health=await api('/api/v-ai/status');status(health.generativeModelConfigured?`V AI ${health.version} آماده است · کلید Gemini تنظیم شده؛ دسترسی زنده هنگام درخواست بررسی می‌شود`:`V AI ${health.version} فعال است · حالت آموزشی داخلی و پشتیبان`);await loadTutorHistory();const today=new Date();const date=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;$('#planDate').value=date;await loadPlan();}catch(e){status(e.message,true);}}
+// Tabs
+$$('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{ $$('.vai10-tabs button').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-selected',String(b===btn));});$$('.vai10-panel').forEach(p=>{const active=p.id===`panel-${btn.dataset.tab}`;p.hidden=!active;p.classList.toggle('active',active);});if(btn.dataset.tab==='insights')loadInsights();}));
+// Tutor history is stored per authenticated learner on the backend.
+async function loadTutorHistory(){const host=$('#tutorHistory');try{const d=await api('/api/v-ai/history');host.replaceChildren(el('h3','','سابقهٔ پرسش‌های من'));if(!d.history?.length){host.append(el('p','','هنوز پرسشی ثبت نشده است.'));return;}d.history.forEach(item=>{const row=el('details','vai10-history-item');row.append(el('summary','',`${item.createdAt.slice(0,16).replace('T',' ')} · ${item.question}`));if(item.response?.answer){const answer=el('p','',item.response.answer);answer.style.whiteSpace='pre-wrap';row.append(answer);}else if(item.response?.match?.explanation)row.append(el('p','',item.response.match.explanation));host.append(row);});}catch(e){host.append(el('p','',e.message));}}
+// Tutor
+$('#coachForm').addEventListener('submit',async e=>{e.preventDefault();if(!needAuth())return;const btn=e.submitter;btn.disabled=true;const out=$('#tutorResult');out.hidden=false;out.replaceChildren(el('p','','در حال بررسی پرسش و آماده‌سازی پاسخ…'));try{const d=await api('/api/v-ai/coach',{method:'POST',body:JSON.stringify({subject_id:$('#subjectSelect').value||'general-ai',level:$('#levelSelect').value||null,question:$('#tutorQuestion').value.trim()})});out.replaceChildren();const m=d.match||{};const answer=el('p','vai10-answer',d.answer||m.explanation||'پاسخی دریافت نشد.');answer.style.whiteSpace='pre-wrap';out.append(answer);if(d.mode==='local-fallback')out.append(el('small','', 'موتور گفت‌وگویی فعلاً در دسترس نیست؛ پاسخ پشتیبان V ACADEMY نمایش داده شد.'));if(m.sessionTitle){out.append(el('h3','','درس مرتبط در V ACADEMY'));out.append(el('p','',`${m.sessionTitle} · ${m.stageTitle||''}`));}if(m.workedExample)out.append(el('p','',`مثال درسنامه: ${m.workedExample}`));if(m.watchOut)out.append(el('p','',`نکته مهم درسنامه: ${m.watchOut}`));const ol=el('ol');(d.studyPlan||[]).forEach(x=>ol.append(el('li','',x)));out.append(ol);if(m.courseUrl){const a=el('a','','بازکردن درس مرتبط ←');a.href=m.courseUrl;out.append(a);}if(d.subject)out.append(el('small','',` · پیشرفت ثبت‌شده در این سطح: ${d.progress?.percent??0}٪`));status(d.mode==='gemini'?'V AI پاسخ هوشمندش را آماده کرد.':'پاسخ پشتیبان آموزشی آماده شد.');loadTutorHistory();}catch(err){out.replaceChildren(el('p','',err.message));status(err.message,true);}finally{btn.disabled=false;}});
+// Insights
+async function loadInsights(){if(!needAuth())return;const out=$('#insightsResult');out.replaceChildren(el('p','','در حال تحلیل سوابق آموزشی…'));try{const d=await api('/api/v-ai/insights');out.replaceChildren();const g=el('div','vai10-grid');[['مراحل تکمیل‌شده',d.summary.completedStages],['آزمون‌های تعیین سطح',d.summary.placementAttempts],['آزمون‌های پایانی',d.summary.finalAttempts],['آزمون‌های تمرینی',d.summary.practiceAttempts]].forEach(([k,v])=>{const c=el('div','vai10-stat');c.append(el('b','',String(v)),el('span','',k));g.append(c);});out.append(g);const avg=el('p','',`میانگین نتایج اخیر: ${d.summary.recentAverage===null?'هنوز داده کافی ثبت نشده':d.summary.recentAverage+'٪'}`);out.append(avg);out.append(el('h3','','مباحث نیازمند مرور'));if(d.weakTopics?.length){d.weakTopics.forEach(x=>{const title=state.catalog.find(s=>s.id===x.subjectId)?.title||x.subjectId;out.append(el('p','',`${title} · ${x.concept} · ${x.wrong} پاسخ نادرست`));});}else out.append(el('p','','هنوز دادهٔ کافی برای تشخیص مبحث ضعیف وجود ندارد.'));out.append(el('h3','','پیشنهادهای بعدی'));const ul=el('ul');(d.recommendations||[]).forEach(x=>ul.append(el('li','',x)));out.append(ul);out.append(el('h3','','عملکرد بر اساس رشته'));const rows=Object.entries(d.subjects||{});if(!rows.length)out.append(el('p','','هنوز فعالیت آموزشی ثبت‌شده‌ای نداریم.'));rows.forEach(([id,x])=>{const title=state.catalog.find(s=>s.id===id)?.title||id;out.append(el('p','',`${title}: ${x.completedStages} مرحله تکمیل‌شده · مبتدی ${x.beginner||0} · پیشرفته ${x.advanced||0}`));});out.append(el('h3','','فعالیت‌های اخیر'));(d.recent||[]).slice(0,8).forEach(x=>out.append(el('p','',`${x.date.slice(0,10)} · ${x.subject_id} · ${x.type} · ${x.percent}%`)));status('تحلیل براساس داده‌های واقعی حساب به‌روزرسانی شد.');}catch(e){out.replaceChildren(el('p','',e.message));status(e.message,true);}}
+$('#refreshInsights').addEventListener('click',loadInsights);
+// Planner
+function renderPlan(){const host=$('#planList');host.replaceChildren();if(!state.plan.length)host.append(el('p','','برای امروز هنوز فعالیتی اضافه نکرده‌ای.'));state.plan.forEach((task,i)=>{const row=el('div','vai10-task'+(task.done?' done':''));const check=el('input');check.type='checkbox';check.checked=!!task.done;check.addEventListener('change',()=>{task.done=check.checked;renderPlan();});row.append(check);row.append(el('span','task-name',`${task.title} · ${task.minutes} دقیقه · ${task.priority==='high'?'اولویت بالا':task.priority==='low'?'اولویت کم':'معمولی'}`));const del=el('button','','×');del.type='button';del.setAttribute('aria-label','حذف فعالیت');del.addEventListener('click',()=>{state.plan.splice(i,1);renderPlan();});row.append(del);host.append(row);});$('#planTotal').textContent=`${state.plan.reduce((n,x)=>n+x.minutes,0)} دقیقه برنامه‌ریزی‌شده · ${state.plan.filter(x=>x.done).length} انجام‌شده`;}
+async function loadPlan(){if(!$('#planDate').value)return;try{const d=await api('/api/v-ai/study-plan?date='+encodeURIComponent($('#planDate').value));state.plan=d.plan||[];renderPlan();}catch(e){status(e.message,true);}}
+$('#planDate').addEventListener('change',loadPlan);
+$('#suggestPlan').addEventListener('click',async()=>{if(!needAuth())return;const b=$('#suggestPlan');b.disabled=true;try{const minutes=Number($('#availableMinutes').value),subject_id=$('#subjectSelect').value;const d=await api('/api/v-ai/study-plan/suggest',{method:'POST',body:JSON.stringify({minutes,subject_id})});state.plan=d.plan||[];renderPlan();status(`برنامهٔ پیشنهادی برای ${d.subject.title} ساخته شد؛ برای نگهداری آن ذخیره را بزن.`);}catch(e){status(e.message,true);}finally{b.disabled=false;}});
+$('#addTask').addEventListener('click',()=>{const title=$('#taskTitle').value.trim(),minutes=Number($('#taskMinutes').value);if(title.length<2||!Number.isInteger(minutes)||minutes<5||minutes>240){status('عنوان فعالیت و زمان بین ۵ تا ۲۴۰ دقیقه را درست وارد کن.',true);return;}if(state.plan.length>=12){status('حداکثر ۱۲ فعالیت برای هر روز می‌توانی ثبت کنی.',true);return;}state.plan.push({title,minutes,priority:$('#taskPriority').value,done:false,subject_id:null});$('#taskTitle').value='';renderPlan();});
+$('#savePlan').addEventListener('click',async()=>{if(!needAuth())return;const b=$('#savePlan');b.disabled=true;try{await api('/api/v-ai/study-plan',{method:'PUT',body:JSON.stringify({date:$('#planDate').value,plan:state.plan})});status('برنامه با موفقیت در حساب کاربری ذخیره شد.');}catch(e){status(e.message,true);}finally{b.disabled=false;}});
+// Quiz
+$('#startQuiz').addEventListener('click',async()=>{if(!needAuth())return;const b=$('#startQuiz'),out=$('#quizResult');b.disabled=true;out.hidden=false;out.replaceChildren(el('p','','در حال ساخت آزمون…'));try{const d=await api(`/api/v-ai/quiz/${encodeURIComponent($('#quizSubject').value)}?type=${encodeURIComponent($('#quizType').value)}&count=10`);state.quiz=d;out.replaceChildren(el('h3','',`${d.subject.title} · آزمون ${d.total} سؤالی`));const form=el('form');d.questions.forEach((q,i)=>{const box=el('div','vai10-question');box.append(el('strong','',`${i+1}. ${q.prompt}`));q.options.forEach((option,j)=>{const label=el('label','vai10-option');const radio=el('input');radio.type='radio';radio.name=q.id;radio.value=String(j);radio.required=true;label.append(radio,el('span','',option));box.append(label);});form.append(box);});const submit=el('button','vai10-primary','ثبت پاسخ‌ها و دریافت نتیجه');submit.type='submit';form.append(submit);form.addEventListener('submit',async ev=>{ev.preventDefault();submit.disabled=true;try{const answers=d.questions.map(q=>({questionId:q.id,selectedIndex:Number(form.querySelector(`input[name="${q.id}"]:checked`)?.value)}));if(answers.some(a=>!Number.isInteger(a.selectedIndex)))throw new Error('به همهٔ پرسش‌ها پاسخ بده.');const result=await api('/api/v-ai/quiz/submit',{method:'POST',body:JSON.stringify({subject_id:d.subject.id,type:d.type,answers})});out.replaceChildren(el('div','vai10-score',`${result.score} / ${result.total} · ${result.percent}٪`),el('h3','',result.advice));result.feedback.forEach((f,i)=>{const p=el('p','',`${i+1}. ${f.correct?'✓ درست':'✕ نادرست'} · ${f.concept} — ${f.explanation}`);out.append(p);});status('نتیجه آزمون در سوابق آموزشی ذخیره شد.');}catch(err){status(err.message,true);submit.disabled=false;}});out.append(form);status('آزمون آماده است؛ پاسخ‌ها را انتخاب کن.');}catch(e){out.replaceChildren(el('p','',e.message));status(e.message,true);}finally{b.disabled=false;}});
+// Essay rubric
+$('#essayForm').addEventListener('submit',async e=>{e.preventDefault();if(!needAuth())return;const b=e.submitter,out=$('#essayResult');b.disabled=true;out.hidden=false;out.replaceChildren(el('p','','در حال بررسی پاسخ با معیارهای آموزشی…'));try{const d=await api('/api/v-ai/essay',{method:'POST',body:JSON.stringify({subject_id:$('#essaySubject').value,prompt:$('#essayPrompt').value,answer:$('#essayAnswer').value})});out.replaceChildren(el('div','vai10-score',`${d.score} / 100`),el('p','',`پوشش مفهومی: ${d.criteria.conceptCoverage}٪ · کامل‌بودن پاسخ: ${d.criteria.answerCompleteness}٪`),el('h3','','بازخورد'));const ul=el('ul');d.feedback.forEach(x=>ul.append(el('li','',x)));out.append(ul);if(d.reference){const a=el('a','','مرور مبحث پیشنهادی ←');a.href=d.reference.courseUrl;out.append(a);}out.append(el('p','',d.notice));status('بررسی پاسخ انجام شد؛ نوع ارزیابی و محدودیت آن نمایش داده شده است.');}catch(err){out.replaceChildren(el('p','',err.message));status(err.message,true);}finally{b.disabled=false;}});
+init();
 })();
