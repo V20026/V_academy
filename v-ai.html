@@ -1,23 +1,89 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081321">
-<title>V AI | دستیار هوشمند V ACADEMY</title>
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="v-ai-v10.css"><link rel="stylesheet" href="v-ai-chat.css">
-<script defer src="config.js?v=20261204-ai"></script><script defer src="auth-gate-v8.js?v=20261204-ai"></script><script defer src="v-ai-chat.js?v=20261204-ai"></script><script defer src="notifications-v8.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="با V AI در V ACADEMY گفت‌وگو کن، یاد بگیر و برای سؤال‌هایت پاسخ روشن بگیر.">
+  <title>V AI | دستیار هوشمند V ACADEMY</title>
+  <link rel="icon" href="assets/v-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="portal.css">
+  <link rel="stylesheet" href="v-ai-v10.css">
+  <link rel="stylesheet" href="v-ai-chat.css?v=20261204-vai2">
+  <script defer src="config.js?v=20261204-vai2"></script>
+  <script defer src="auth-gate-v8.js?v=20261204-vai2"></script>
+  <script defer src="v-ai-chat.js?v=20261204-vai2"></script>
+  <script defer src="notifications-v8.js"></script>
 </head>
-<body class="va-ai-page">
-<header class="v8-head"><a href="home.html" class="v8-brand"><span class="v8-brand-mark">V</span><span><b>V ACADEMY</b><small>INTELLIGENT LEARNING ECOSYSTEM</small></span></a><nav><a href="home.html">خانه</a><a href="catalog.html">رشته‌ها</a><a class="active" href="v-ai.html">V AI</a><a href="learning-hub-v11.html">مرکز یادگیری</a><a href="profile.html">پروفایل</a><a href="https://t.me/V_academy_TL" target="_blank" rel="noopener" aria-label="کانال تلگرام">تلگرام</a></nav></header>
-<main class="vai-chat-main">
-<section class="vai-chat-hero"><div class="vai-chat-mark">V</div><div><span>V ACADEMY · AI TUTOR</span><h1>گفت‌وگو با V AI</h1><p>سؤال بپرس، درس یاد بگیر، مسئله حل کن و دربارهٔ هر موضوعی گفت‌وگو کن.</p></div></section>
-<div id="aiStatus" class="vai-chat-status" role="status" aria-live="polite">در حال اتصال به V AI…</div>
-<section class="vai-chat-shell" aria-label="گفت‌وگو با دستیار هوشمند">
-<div class="vai-chat-top"><div><b>گفت‌وگوی جدید</b><small>پاسخ‌ها با توجه به درس و پیشرفت ثبت‌شده شخصی‌سازی می‌شوند.</small></div><button id="reloadHistory" type="button">بارگذاری دوبارهٔ تاریخچه</button></div>
-<div id="chatMessages" class="vai-chat-messages" aria-live="polite"><div class="vai-chat-welcome"><b>سلام! من V AI هستم.</b><p>هر چیزی می‌خواهی بپرس؛ اگر سؤال درسی داری، می‌توانم قدم‌به‌قدم توضیح بدهم و مثال حل کنم.</p></div></div>
-<form id="chatForm" class="vai-chat-form"><label class="sr-only" for="chatInput">پیام شما</label><textarea id="chatInput" rows="2" maxlength="1200" required placeholder="پیامت را اینجا بنویس…"></textarea><button id="sendMessage" type="submit">ارسال پیام <span aria-hidden="true">➤</span></button><small>Enter برای ارسال · Shift + Enter برای خط جدید</small></form>
-</section>
-<aside class="vai-chat-privacy"><b>دربارهٔ حریم خصوصی</b><p>برای تولید پاسخ، متن سؤال، چند پیام اخیر همین گفت‌وگو و خلاصه‌ای از زمینهٔ آموزشی به ارائه‌دهندهٔ مدل تنظیم‌شده روی سرور فرستاده می‌شود. کلید API در مرورگر قرار نمی‌گیرد. اطلاعات شخصی، رمز یا کد ورود را در پیام‌ها ننویس.</p></aside>
-</main>
-<footer class="v8-footer"><a href="home.html">بازگشت به صفحهٔ اصلی</a><a href="catalog.html">همهٔ رشته‌ها</a><span>© تمامی حقوق مادی و معنوی این وب‌سایت متعلق به V ACADEMY است.</span></footer>
-<script defer src="analytics-tracker.js"></script>
-</body></html>
+<body class="va-ai-page vai-app-page">
+  <header class="v8-head">
+    <a href="home.html" class="v8-brand"><span class="v8-brand-mark">V</span><span><b>V ACADEMY</b><small>INTELLIGENT LEARNING ECOSYSTEM</small></span></a>
+    <nav>
+      <a href="home.html">خانه</a><a href="catalog.html">رشته‌ها</a><a class="active" href="v-ai.html">V AI</a><a href="learning-hub-v11.html">مرکز یادگیری</a><a href="profile.html">پروفایل</a>
+    </nav>
+  </header>
+
+  <main class="vai-app-main">
+    <section class="vai-app-hero">
+      <div class="vai-hero-copy">
+        <div class="vai-eyebrow"><span class="vai-eyebrow-dot"></span> V ACADEMY · INTELLIGENCE STUDIO</div>
+        <h1>هر سؤالی داری،<br><em>از همین‌جا شروع کن.</em></h1>
+        <p>یک همراه هوشمند برای یادگیری، حل مسئله، ایده‌پردازی و شناخت بهتر امکانات V ACADEMY.</p>
+        <div class="vai-hero-points"><span><i>✦</i> گفت‌وگوی طبیعی</span><span><i>⌁</i> پاسخ‌های آموزشی</span><span><i>◈</i> آشنا با آکادمی</span></div>
+      </div>
+      <div class="vai-orb-stage" aria-hidden="true">
+        <div class="vai-orbit-ring ring-one"></div><div class="vai-orbit-ring ring-two"></div><div class="vai-orbit-ring ring-three"></div>
+        <div class="vai-orb-core"><span>V</span><small>AI</small></div>
+        <i class="vai-orb-star star-one">✦</i><i class="vai-orb-star star-two">✧</i><i class="vai-orb-star star-three">·</i>
+      </div>
+    </section>
+
+    <div class="vai-status-strip" id="aiStatus" role="status" aria-live="polite">
+      <span class="vai-status-light"></span><span id="aiStatusText">در حال بررسی اتصال هوشمند…</span><span class="vai-status-provider" id="aiProviderLabel">CLOUDFLARE WORKERS AI</span>
+    </div>
+
+    <section class="vai-workspace" aria-label="فضای گفت‌وگو با V AI">
+      <aside class="vai-side-panel">
+        <div class="vai-side-heading"><span class="vai-side-icon">✦</span><div><b>شروع سریع</b><small>برای شروع یکی را انتخاب کن</small></div></div>
+        <div class="vai-prompt-list">
+          <button type="button" class="vai-prompt-card" data-prompt="V ACADEMY چه امکاناتی دارد؟ از کجا باید شروع کنم؟"><span class="prompt-icon cyan">⌂</span><span><b>راهنمای V ACADEMY</b><small>امکانات و مسیرهای سایت</small></span><i>↗</i></button>
+          <button type="button" class="vai-prompt-card" data-prompt="یک مفهوم علمی را ساده و با مثال برایم توضیح بده."><span class="prompt-icon violet">✧</span><span><b>یادگیری یک مفهوم</b><small>توضیح ساده همراه مثال</small></span><i>↗</i></button>
+          <button type="button" class="vai-prompt-card" data-prompt="در حل یک مسئله ریاضی به من کمک کن و مراحل را توضیح بده."><span class="prompt-icon blue">∑</span><span><b>حل مسئله</b><small>قدم‌به‌قدم و قابل فهم</small></span><i>↗</i></button>
+          <button type="button" class="vai-prompt-card" data-prompt="برای یادگیری یک مهارت جدید، یک برنامه ساده و قابل اجرا پیشنهاد بده."><span class="prompt-icon gold">◎</span><span><b>برنامه یادگیری</b><small>یک مسیر متناسب با هدفم</small></span><i>↗</i></button>
+        </div>
+        <div class="vai-side-divider"></div>
+        <div class="vai-side-info">
+          <div class="vai-info-icon">⌘</div><b>V AI چه کار می‌کند؟</b>
+          <p>به پرسش‌های عمومی و درسی پاسخ می‌دهد و برای سؤال‌های مربوط به سایت از اطلاعات واقعی V ACADEMY کمک می‌گیرد.</p>
+        </div>
+        <div class="vai-side-footer"><span class="vai-lock">▣</span><span>کلید Cloudflare فقط روی سرور نگهداری می‌شود.</span></div>
+      </aside>
+
+      <section class="vai-chat-panel" aria-label="گفت‌وگو">
+        <div class="vai-chat-header">
+          <div class="vai-chat-identity"><div class="vai-avatar"><span>V</span><i></i></div><div><b>دستیار V AI</b><small><span class="vai-live-dot"></span> آمادهٔ گفت‌وگو</small></div></div>
+          <button type="button" id="reloadHistory" class="vai-history-btn" title="بارگذاری دوباره تاریخچه"><span>↻</span> تاریخچه</button>
+        </div>
+        <div class="vai-chat-context"><span>✧</span> می‌توانی دربارهٔ هر موضوعی سؤال کنی؛ لازم نیست فقط دربارهٔ آکادمی بپرسی.</div>
+        <div id="chatMessages" class="vai-chat-messages" aria-live="polite" aria-relevant="additions text">
+          <div class="vai-welcome-card">
+            <div class="vai-welcome-mark">V<span>✦</span></div>
+            <div class="vai-welcome-copy"><span class="vai-welcome-kicker">WELCOME TO V AI</span><h2>سلام! آماده‌ام کمکت کنم.</h2><p>می‌توانی یک سؤال درسی بپرسی، دربارهٔ امکانات سایت راهنمایی بگیری، مسئله‌ای را حل کنی یا روی یک ایده کار کنیم.</p></div>
+            <div class="vai-welcome-examples"><span>مثلاً بپرس:</span><button type="button" data-prompt="چطور در V ACADEMY یک رشته انتخاب کنم و یادگیری را شروع کنم؟">چطور یادگیری را شروع کنم؟</button><button type="button" data-prompt="تفاوت هوش مصنوعی و یادگیری ماشین چیست؟ با مثال توضیح بده.">هوش مصنوعی و یادگیری ماشین چه فرقی دارند؟</button></div>
+          </div>
+        </div>
+        <form id="chatForm" class="vai-composer">
+          <label class="sr-only" for="chatInput">پیام شما</label>
+          <div class="vai-composer-box"><textarea id="chatInput" rows="1" maxlength="1600" required placeholder="هر چیزی می‌خواهی بپرس…" autocomplete="off"></textarea><button id="sendMessage" type="submit" aria-label="ارسال پیام"><span>↑</span></button></div>
+          <div class="vai-composer-foot"><span>Enter برای ارسال · Shift + Enter برای خط جدید</span><span id="charCount">۰ / ۱۶۰۰</span></div>
+        </form>
+        <div class="vai-chat-disclaimer">V AI ممکن است اشتباه کند؛ برای تصمیم‌های مهم، پاسخ را با منبع معتبر بررسی کن.</div>
+      </section>
+    </section>
+    <aside class="vai-privacy-note"><span class="vai-privacy-symbol">◈</span><div><b>حریم خصوصی</b><p>برای تولید پاسخ، متن سؤال و چند پیام اخیر به Cloudflare Workers AI از طریق سرور V ACADEMY ارسال می‌شود. نام، رمز عبور و توکن ورود برای مدل فرستاده نمی‌شوند.</p></div></aside>
+  </main>
+
+  <footer class="v8-footer"><a href="home.html">بازگشت به صفحهٔ اصلی</a><a href="catalog.html">همهٔ رشته‌ها</a><span>© تمامی حقوق مادی و معنوی این وب‌سایت متعلق به V ACADEMY است.</span></footer>
+  <script defer src="analytics-tracker.js"></script>
+</body>
+</html>
