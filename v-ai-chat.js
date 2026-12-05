@@ -329,5 +329,5 @@
     if (!prompt) return;
     sendQuestion(prompt.dataset.prompt);
   });
-  init();
+  Promise.resolve(window.VA_AUTH_READY).then(init);
 })();

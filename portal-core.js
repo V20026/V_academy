@@ -85,6 +85,22 @@
     }
     details.append(summary, menu);
     nav.append(details);
+    details.addEventListener('toggle', () => {
+      if (details.open) {
+        const rect = summary.getBoundingClientRect();
+        menu.classList.add('is-floating');
+        menu.style.top = `${Math.min(window.innerHeight - 150, rect.bottom + 7)}px`;
+        menu.style.right = `${Math.max(10, window.innerWidth - rect.right)}px`;
+        document.body.append(menu);
+      } else if (menu.parentElement === document.body) {
+        details.append(menu);
+        menu.classList.remove('is-floating');
+        menu.removeAttribute('style');
+      }
+    });
+    document.addEventListener('click', event => {
+      if (details.open && !details.contains(event.target) && !menu.contains(event.target)) details.open = false;
+    });
     const active = menu.querySelector(`a[href="${path}"]`);
     if (active) { active.classList.add('active'); details.open = true; }
   });
@@ -99,7 +115,7 @@
   async function refreshProgress() {
     try {
       const response = await fetch(base() + '/api/learning/curriculum/progress', { headers: { Authorization: `Bearer ${token()}`, 'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || '' } });
-      if (response.status === 401) throw new Error('session');
+      if (response.status === 401) return; // /api/me is the authoritative session check; don't eject users from a passive progress refresh.
       if (!response.ok) return;
       const data = await response.json();
       const stages = Array.isArray(data.stages) ? data.stages.filter(x => Number(x.completed) === 1) : [];
@@ -120,7 +136,7 @@
       }
     }
   }
-  (async () => {
+  window.VA_AUTH_READY = (async () => {
     // Do not run protected-page session validation on the signup screen.
     if (path === 'signup.html') return;
 
@@ -148,7 +164,7 @@
           });
         }
       }
-      if (response.status === 401) throw new Error('session');
+      if (response.status === 401) return; // /api/me is the authoritative session check; don't eject users from a passive progress refresh.
       if (!response.ok) throw new Error(`server:${response.status}`);
 
       const data = await response.json();
@@ -161,6 +177,7 @@
       $('[data-va-name]').forEach(el => { el.textContent = displayName; });
       $('[data-va-avatar]').forEach(el => { el.textContent = initials(displayName); });
       await refreshProgress();
+      return { ok: true, user: data.user };
     } catch (error) {
       if (error?.message === 'session') {
         sessionStorage.removeItem(TOKEN_KEY);
@@ -169,12 +186,16 @@
         localStorage.removeItem('va.auth.trusted.v1');
         try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
         location.replace('signup.html');
+        return { ok: false, reason: 'session' };
       } else {
         // Network errors and temporary 5xx responses must not log a learner out.
         console.warn('[V ACADEMY] Session check temporarily failed; credentials were preserved.', error?.message || error);
         window.VAPortal.toast('ارتباط با سرور موقتاً ناپایدار است؛ نشست شما حفظ شد. صفحه را کمی بعد تازه‌سازی کنید.');
+        return { ok: false, reason: 'temporary' };
       }
     }
   })();
-  window.addEventListener('focus', refreshProgress);
+  window.addEventListener('focus', () => {
+    Promise.resolve(window.VA_AUTH_READY).then(result => { if (result?.ok) refreshProgress(); }).catch(() => {});
+  });
 })();

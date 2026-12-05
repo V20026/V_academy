@@ -5,8 +5,8 @@
   const fmt = n => Number(n || 0).toLocaleString('fa-IR');
   const STORE = 'vacademy.learning.v3';
   const LEGACY_KEYS = ['vacademy.ai-course.v2', 'vacademy.ai-course.v1'];
-  const TOKEN_KEY = 'vacademy.session.token';
-  const API_KEY = 'vacademy.api.base';
+  const TOKEN_KEY = 'va.auth.token.v8';
+  const API_KEY = 'va.api.base.v8';
   const conceptNames = {
     'ai.basics':'مبانی هوش مصنوعی','ai.automation':'خودکارسازی و قانون ثابت','data.features':'ویژگی و برچسب','data.quality':'کیفیت و سوگیری داده',
     'ml.supervised':'یادگیری نظارت‌شده','ml.unsupervised':'یادگیری بدون نظارت','ml.reinforcement':'یادگیری تقویتی','ml.classification':'طبقه‌بندی',
@@ -364,7 +364,7 @@
     $('#certificateStats').innerHTML=`<span>${fmt(result.percent)}٪ پاسخ درست</span><span>۱۰ قسمت آموزشی</span><span>${result.project?.type==='classifier'?'پروژهٔ طبقه‌بند':'پروژهٔ دستیار آموزشی'}</span>`;
   }
   function updateAccountUI(){const token=sessionStorage.getItem(TOKEN_KEY);const status=$('#accountStatus');if(token){status.textContent='حساب همگام‌سازی متصل است. می‌توانی داده‌های آموزشی ثبت‌شده را به سرور بفرستی.';$('#logoutBackend').hidden=false;$('#syncStatus').innerHTML='<i></i> نشست سرور فعال';}else{$('#logoutBackend').hidden=true;$('#syncStatus').innerHTML='<i></i> ذخیرهٔ محلی فعال';}}
-  async function apiFetch(path,options={}){const base=(localStorage.getItem(API_KEY)||window.VA_CONFIG?.apiBaseURL||'http://localhost:3000').replace(/\/$/,'');const token=sessionStorage.getItem(TOKEN_KEY);const deviceId=localStorage.getItem('va.device.id.v8')||'';const headers={'Content-Type':'application/json','X-VA-Device-ID':deviceId,...(options.headers||{})};if(token)headers.Authorization=`Bearer ${token}`;const res=await fetch(base+path,{...options,headers});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);return data;}
+  async function apiFetch(path,options={}){const base=(window.VA_CONFIG?.apiBaseURL||localStorage.getItem(API_KEY)||'https://v-academy-backend-5x3s.onrender.com').replace(/\/$/,'');const token=sessionStorage.getItem(TOKEN_KEY);const deviceId=localStorage.getItem('va.device.id.v8')||'';const headers={'Content-Type':'application/json','X-VA-Device-ID':deviceId,...(options.headers||{})};if(token)headers.Authorization=`Bearer ${token}`;const res=await fetch(base+path,{...options,headers});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);return data;}
   async function hydrateFromServer(){
     if(!sessionStorage.getItem(TOKEN_KEY))return;
     state.sync=state.sync||{placement:null,stages:{},mastery:{},final:null};
@@ -450,7 +450,24 @@
   $('#exportProgress').addEventListener('click',exportProgress);$('#resetProgress').addEventListener('click',resetProgress);
   $('#accountButton').addEventListener('click',()=>{$('#accountModal').hidden=false;});$('#accountQuick').addEventListener('click',()=>{$('#accountModal').hidden=false;});$('#closeAccount').addEventListener('click',()=>$('#accountModal').hidden=true);
   $('#accountModal').addEventListener('click',e=>{if(e.target.id==='accountModal')$('#accountModal').hidden=true;});
-  $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=new FormData(e.currentTarget);const base=String(form.get('apiBase')).replace(/\/$/,'');localStorage.setItem(API_KEY,base);$('#accountStatus').textContent='در حال اتصال به سرور…';try{let deviceId=localStorage.getItem('va.device.id.v8');if(!deviceId){deviceId=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join(''));localStorage.setItem('va.device.id.v8',deviceId)}const res=await fetch(`${base}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json','X-VA-Device-ID':deviceId},body:JSON.stringify({username:String(form.get('username')).trim(),password:String(form.get('password')),device_id:deviceId})});const data=await res.json();if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);if(data.requires_email_verification){window.__vaSyncOtpChallenge=data.challenge_id;$('#syncOtpForm').hidden=false;$('#accountStatus').textContent=`کد تأیید به ${data.masked_email||'ایمیل شما'} ارسال شد.`;e.currentTarget.elements.password.value='';return;}if(data.user?.role!=='student')throw new Error('این بخش برای حساب دانش‌آموزی است؛ مدیریت محتوا از Admin Studio انجام می‌شود.');if(data.trusted_token)localStorage.setItem('va.auth.trusted.v1',data.trusted_token);sessionStorage.setItem(TOKEN_KEY,data.token);sessionStorage.setItem('va.auth.token.v8',data.token);sessionStorage.setItem('va.auth.user.v8',JSON.stringify(data.user));localStorage.setItem('va.auth.user.v8',JSON.stringify(data.user));e.currentTarget.elements.password.value='';await loadRemoteCourse();ensureCourse();await hydrateFromServer();updateAccountUI();await syncIfConnected();}catch(err){$('#accountStatus').textContent=`اتصال برقرار نشد: ${err.message}`;}});
+  $('#loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();const formEl=e.currentTarget;const form=new FormData(formEl);
+    const base=(window.VA_CONFIG?.apiBaseURL||String(form.get('apiBase')||'').trim()).replace(/\/$/,'');
+    localStorage.setItem(API_KEY,base);$('#accountStatus').textContent='در حال اتصال به سرور…';
+    try{
+      let deviceId=localStorage.getItem('va.device.id.v8');
+      if(!deviceId){deviceId=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join(''));localStorage.setItem('va.device.id.v8',deviceId);}
+      const identifier=String(form.get('identifier')||form.get('username')||'').trim();
+      const res=await fetch(`${base}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json','X-VA-Device-ID':deviceId},body:JSON.stringify({identifier,password:String(form.get('password')||''),device_id:deviceId,trusted_token:localStorage.getItem('va.auth.trusted.v1')||''})});
+      const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);
+      if(data.requires_email_verification){window.__vaSyncOtpChallenge=data.challenge_id;$('#syncOtpForm').hidden=false;$('#accountStatus').textContent=`کد تأیید به ${data.masked_email||'ایمیل شما'} ارسال شد.`;if(formEl.querySelector('[name="password"]')) formEl.querySelector('[name="password"]').value='';return;}
+      if(data.user?.role!=='student')throw new Error('این بخش برای حساب دانش‌آموزی است؛ مدیریت محتوا از Admin Studio انجام می‌شود.');
+      if(data.trusted_token)localStorage.setItem('va.auth.trusted.v1',data.trusted_token);
+      sessionStorage.setItem(TOKEN_KEY,data.token);sessionStorage.setItem('va.auth.token.v8',data.token);
+      sessionStorage.setItem('va.auth.user.v8',JSON.stringify(data.user));localStorage.setItem('va.auth.user.v8',JSON.stringify(data.user));
+      if(formEl.querySelector('[name="password"]')) formEl.querySelector('[name="password"]').value='';await loadRemoteCourse();ensureCourse();await hydrateFromServer();updateAccountUI();await syncIfConnected();
+    }catch(err){$('#accountStatus').textContent=`اتصال برقرار نشد: ${err.message}`;}
+  });
   $('#syncOtpForm').addEventListener('submit',async e=>{e.preventDefault();const code=String(new FormData(e.currentTarget).get('code')).trim();const challenge=window.__vaSyncOtpChallenge;if(!challenge)return;$('#accountStatus').textContent='در حال تأیید کد ایمیل…';try{const base=(localStorage.getItem(API_KEY)||window.VA_CONFIG?.apiBaseURL||'').replace(/\/$/,'');const deviceId=localStorage.getItem('va.device.id.v8')||'';const res=await fetch(`${base}/api/auth/login/verify`,{method:'POST',headers:{'Content-Type':'application/json','X-VA-Device-ID':deviceId},body:JSON.stringify({challenge_id:challenge,code})});const data=await res.json();if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);if(data.user?.role!=='student')throw new Error('این بخش برای حساب دانش‌آموزی است.');if(data.trusted_token)localStorage.setItem('va.auth.trusted.v1',data.trusted_token);sessionStorage.setItem(TOKEN_KEY,data.token);sessionStorage.setItem('va.auth.token.v8',data.token);sessionStorage.setItem('va.auth.user.v8',JSON.stringify(data.user));localStorage.setItem('va.auth.user.v8',JSON.stringify(data.user));window.__vaSyncOtpChallenge=null;$('#syncOtpForm').hidden=true;$('#accountStatus').textContent='ورود موفق؛ در حال همگام‌سازی…';await loadRemoteCourse();ensureCourse();await hydrateFromServer();updateAccountUI();await syncIfConnected();}catch(err){$('#accountStatus').textContent=`تأیید انجام نشد: ${err.message}`;}});
   $('#logoutBackend').addEventListener('click',async()=>{try{if(sessionStorage.getItem(TOKEN_KEY))await apiFetch('/api/auth/logout',{method:'POST'});}catch{}sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem('va.auth.token.v8');localStorage.removeItem('va.auth.trusted.v1');updateAccountUI();$('#accountStatus').textContent='از حساب همگام‌سازی خارج شدی؛ ذخیرهٔ محلی فعال است.';});
   $('#mobileMenu').addEventListener('click',()=>{const open=$('#globalSidebar').classList.toggle('mobile-open');$('#mobileMenu').setAttribute('aria-expanded',String(open));});
@@ -460,6 +477,7 @@
   $('#backToOverview').addEventListener('click',()=>setView('overviewView','نمای کلی'));
 
   async function init(){
+    if(window.VA_AUTH_READY) await window.VA_AUTH_READY;
     const configuredApi = window.VA_CONFIG?.apiBaseURL || 'http://localhost:3000';
     if (!localStorage.getItem(API_KEY)) $('#loginForm').elements.apiBase.value = configuredApi;
     await loadRemoteCourse(); ensureCourse(); state=loadState();

@@ -1,0 +1,64 @@
+/* V ACADEMY responsive and visual stability layer — excluded from the intro animation. */
+:root { --va-focus: rgba(36, 139, 206, .38); --va-surface: #fff; --va-ink: #183b58; }
+html { overflow-x: clip; scroll-behavior: smooth; }
+body:not(.intro-body) { min-width: 320px; overflow-x: clip; }
+body:not(.intro-body) *, body:not(.intro-body) *::before, body:not(.intro-body) *::after { box-sizing: border-box; }
+body:not(.intro-body) img, body:not(.intro-body) video, body:not(.intro-body) canvas { max-width: 100%; height: auto; }
+body:not(.intro-body) :is(main,section,article,aside,header,footer,nav,form,fieldset) { min-width: 0; }
+body:not(.intro-body) :is(h1,h2,h3,p,small,label,td,th,button,a) { overflow-wrap: anywhere; }
+body:not(.intro-body) :is(button,input,textarea,select) { font: inherit; }
+body:not(.intro-body) :is(button,a,input,textarea,select,summary):focus-visible { outline: 3px solid var(--va-focus); outline-offset: 3px; }
+body:not(.intro-body) :is(button,a) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+/* Keep the main navigation in one row at desktop widths; allow horizontal scrolling on compact screens. */
+.va-header-inner { min-width: 0; gap: clamp(8px, 1.2vw, 18px); }
+.va-nav, .v8-head nav { display: flex; flex: 1 1 auto; min-width: 0; max-width: 100%; flex-wrap: nowrap !important; align-items: center; overflow-x: auto; overflow-y: visible; white-space: nowrap; scrollbar-width: none; }
+.va-nav::-webkit-scrollbar, .v8-head nav::-webkit-scrollbar { display: none; }
+.va-nav > a, .v8-head nav > a, .va-nav-more > summary { flex: 0 0 auto; white-space: nowrap; }
+.va-nav-more-menu.is-floating { position: fixed !important; z-index: 20000 !important; display: grid !important; gap: 3px; min-width: 190px; max-width: min(270px, calc(100vw - 20px)); max-height: min(60vh, 420px); overflow-y: auto; padding: 8px; background: #fff; border: 1px solid #dcecf7; border-radius: 15px; box-shadow: 0 16px 42px rgba(23,59,92,.2); }
+.va-nav-more-menu.is-floating a { display: flex; padding: 11px 12px; border-radius: 10px; color: #456580; font-weight: 750; text-decoration: none; }
+.va-nav-more-menu.is-floating a:hover, .va-nav-more-menu.is-floating a.active { background: #eaf7ff; color: #087cc4; }
+/* Guard against wide tables/cards causing sideways page scroll. */
+body:not(.intro-body) :is(.va-grid,.grid,.cards-grid,.course-grid,.feature-grid,.v11-grid,.v12-grid) { min-width: 0; }
+body:not(.intro-body) :is(table,.table-wrap,.admin-table-wrap,.v11-stage-list,.vai-chat-messages) { max-width: 100%; }
+body:not(.intro-body) table { border-collapse: collapse; }
+body:not(.intro-body) :is(.va-card,.va-feature,.va-kpi,.va-course-card,.admincard,.card,.lesson-card,.course-card,.activity-card,.v11-panel,.v12-panel,.vai-chat-panel) { min-width: 0; overflow-wrap: anywhere; }
+body:not(.intro-body) :is(input,textarea,select) { max-width: 100%; }
+body:not(.intro-body) textarea { resize: vertical; }
+body:not(.intro-body) button:disabled { cursor: not-allowed; }
+#va-auth-temporary-warning { direction: rtl; text-align: right; }
+@media (max-width: 900px) {
+  .va-header-inner { width: min(100% - 24px, 1280px); gap: 8px; }
+  .va-nav, .v8-head nav { gap: 3px; padding-block: 4px; }
+  .va-nav a, .v8-head nav a { padding: 8px 9px; font-size: 11px; }
+}
+@media (max-width: 700px) {
+  .va-header-inner { flex-wrap: wrap; }
+  .va-nav { order: 3; flex-basis: 100%; }
+  .v8-head { flex-wrap: wrap; }
+  .v8-head nav { flex-basis: 100%; order: 3; }
+  body:not(.intro-body) :is(.va-main,.main-area,.adminwrap,.vai10-main,.v8-main,.v12-main) { width: min(100% - 24px, 1180px); }
+  body:not(.intro-body) :is(.va-grid-2,.va-grid-3,.grid-2,.grid-3,.feature-grid) { grid-template-columns: minmax(0,1fr); }
+  body:not(.intro-body) :is(.va-grid-4,.grid-4) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body:not(.intro-body) :is(.va-card,.va-feature,.va-kpi,.admincard,.card,.lesson-card,.course-card) { padding: clamp(12px, 3vw, 20px); }
+}
+@media (max-width: 420px) {
+  body:not(.intro-body) :is(.va-grid-4,.grid-4) { grid-template-columns: minmax(0,1fr); }
+  body:not(.intro-body) :is(.va-main,.main-area,.adminwrap,.vai10-main,.v8-main,.v12-main) { width: calc(100% - 20px); }
+  .va-nav a, .v8-head nav a { font-size: 10px; padding: 7px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body:not(.intro-body) *, body:not(.intro-body) *::before, body:not(.intro-body) *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Small-screen overflow and dialog safety. */
+body:not(.intro-body) :is(.table-wrap,.admin-table-wrap,.adm-table-wrap,.v11-table-wrap) { max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; -webkit-overflow-scrolling:touch; }
+body:not(.intro-body) :is(.modal,.dialog,.adm-dialog,.profile-dialog,[role="dialog"]) { max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow:auto; }
+body:not(.intro-body) :is(.adm-user-actions,.adm-inline-actions,.button-row,.form-actions) { display:flex; flex-wrap:wrap; gap:8px; min-width:0; }
+@media (max-width:700px) {
+  body:not(.intro-body) :is(.adminwrap,.adm-layout,.admin-layout,.v12-layout,.learning-layout) { grid-template-columns:minmax(0,1fr); }
+  body:not(.intro-body) :is(.adm-sidebar,.v12-sidebar,.learning-sidebar) { max-width:100%; }
+  body:not(.intro-body) :is(.adm-content,.admin-content,.v12-content,.learning-content) { min-width:0; width:100%; }
+  body:not(.intro-body) :is(.adm-table,.admin-table,.v12-table) { font-size:12px; }
+  body:not(.intro-body) :is(.adm-table td,.adm-table th,.admin-table td,.admin-table th,.v12-table td,.v12-table th) { padding:8px 7px; }
+}

@@ -56,7 +56,7 @@
       });
     } catch (_) { throw new Error('اتصال به سرور برقرار نشد. دوباره تلاش کن.'); }
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'درخواست انجام نشد. لطفاً دوباره تلاش کن.');
+    if (!response.ok) { const error = new Error(data.error || 'درخواست انجام نشد. لطفاً دوباره تلاش کن.'); error.status = response.status; throw error; }
     return data;
   }
   function enter(data) {
@@ -158,6 +158,6 @@
     try {
       const data = await request('/api/auth/device/restore', { device_id: deviceId, trusted_token: trusted });
       enter(data);
-    } catch (_) { /* Expired trust remains local until the user completes a fresh OTP login. */ }
+    } catch (error) { if (error?.status === 400 || error?.status === 401) localStorage.removeItem(KEYS.trusted); /* Network and 5xx errors preserve the trusted-device credential. */ }
   })();
 })();
