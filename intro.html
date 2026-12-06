@@ -733,18 +733,21 @@
   const continueToAcademy=()=>window.location.replace('signup.html');
   if(reduce){sun.style.left='100%';sun.style.top='34%';sun.classList.add('lit');document.body.classList.add('sun-linked');window.setTimeout(continueToAcademy,1200);return;}
   function run(){
-    const w=innerWidth*2,h=innerHeight*2;
+    // Use viewport coordinates (not doubled pixels) so the sun actually travels
+    // from the lower centre, rises across a soft hill-like arc, then settles above V.
+    const w=innerWidth,h=innerHeight;
     const points=[
-      {x:w*.50,y:h+220,s:.78},
-      {x:w*.34,y:h*.70,s:.9},
-      {x:w*.13,y:h*.28,s:1.02},
-      {x:w*.10,y:h*.15,s:1.05},
-      {x:w*.23,y:h*.075,s:1.02},
-      {x:w*.40,y:h*.105,s:.98},
+      {x:w*.50,y:h+Math.max(170,h*.18),s:.78},
+      {x:w*.43,y:h*.78,s:.86},
+      {x:w*.31,y:h*.55,s:.94},
+      {x:w*.20,y:h*.34,s:1.00},
+      {x:w*.13,y:h*.19,s:1.04},
+      {x:w*.22,y:h*.105,s:1.02},
+      {x:w*.38,y:h*.11,s:.98},
       {x:w*.50,y:h*.17,s:.95}
     ];
-    const keyframes=points.map((p,i)=>({left:p.x+'px',top:p.y+'px',transform:`translate(-50%,-50%) scale(${p.s})`,offset:i/(points.length-1)}));
-    sun.animate(keyframes,{duration:4400,easing:'cubic-bezier(.55,.02,.28,1)',fill:'forwards'}).finished.then(()=>{
+    const keyframes=points.map((p,i)=>({left:p.x+'px',top:p.y+'px',transform:`translate(-50%,-50%) scale(${p.s})`,offset:i/(points.length-1),easing:'cubic-bezier(.42,0,.58,1)'}));
+    sun.animate(keyframes,{duration:5800,easing:'linear',fill:'forwards'}).finished.then(()=>{
       sun.classList.add('lit');
       document.body.classList.add('sun-linked');
       flash.animate([{opacity:0},{opacity:.34,offset:.18},{opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'});
@@ -754,7 +757,7 @@
         document.body.style.background='#fff';
         window.setTimeout(continueToAcademy,2100);
       },3000);
-    });
+    }).catch(()=>{});
   }
   run();
   let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!document.hidden){sun.getAnimations().forEach(a=>a.cancel());sun.classList.remove('lit');document.body.classList.remove('sun-linked');run();}},250);},{passive:true});
@@ -765,15 +768,16 @@
 (()=>{
  const canvas=document.getElementById('solarProcedural'); if(!canvas)return;
  const ctx=canvas.getContext('2d',{alpha:true});
- const W=384,H=384,C=192,R=114; canvas.width=W;canvas.height=H;
+ const W=256,H=256,C=128,R=76; canvas.width=W;canvas.height=H;
  const img=ctx.createImageData(W,H),data=img.data;
  const N=256,grid=new Float32Array(N*N);let seed=92741;
  for(let i=0;i<grid.length;i++){seed=(seed*1664525+1013904223)>>>0;grid[i]=seed/4294967296;}
  const fract=v=>v-Math.floor(v),smooth=t=>t*t*(3-2*t);
  function noise(x,y){let ix=Math.floor(x),iy=Math.floor(y),fx=smooth(fract(x)),fy=smooth(fract(y));ix=(ix%N+N)%N;iy=(iy%N+N)%N;let x2=(ix+1)%N,y2=(iy+1)%N;let a=grid[iy*N+ix],b=grid[iy*N+x2],c=grid[y2*N+ix],d=grid[y2*N+x2];let u=a+(b-a)*fx,v=c+(d-c)*fx;return u+(v-u)*fy;}
  function fbm(x,y){let v=0,a=.58,n=0;for(let i=0;i<5;i++){v+=noise(x,y)*a;n+=a;x=x*2.02+17.1;y=y*2.01-9.2;a*=.51;}return v/n;}
- const TAU=Math.PI*2;
- function render(ms){
+ const TAU=Math.PI*2; let lastFrame=0,raf=0;
+ const sun=document.getElementById('sunContainer');
+ function paint(ms){
   const t=ms*.001;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
    const dx=(x-C)/R,dy=(y-C)/R,rr=Math.hypot(dx,dy),i=(y*W+x)*4;
@@ -814,9 +818,21 @@
    ctx.lineWidth=.8+(k%3)*.55;ctx.shadowColor='#ffffff';ctx.shadowBlur=8;ctx.stroke();
   }
   ctx.restore();
-  requestAnimationFrame(render);
  }
- requestAnimationFrame(render);
+ function render(ms){
+  if(document.hidden||!sun.classList.contains('lit')){raf=0;return;}
+  if(ms-lastFrame<125){raf=requestAnimationFrame(render);return;}
+  lastFrame=ms;paint(ms);raf=requestAnimationFrame(render);
+ }
+ // Draw one still frame during browser idle time while the sun travels.
+ // Expensive pixel animation starts only after the sun reaches the V.
+ let painted=false;
+ function initialPaint(){if(!painted&&!document.hidden){paint(0);painted=true;}}
+ if('requestIdleCallback' in window)requestIdleCallback(initialPaint,{timeout:1200});else setTimeout(initialPaint,300);
+ function start(){if(!document.hidden&&sun.classList.contains('lit')&&!raf)raf=requestAnimationFrame(render);}
+ const observer=new MutationObserver(start);observer.observe(sun,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else{initialPaint();start();}});
+ window.addEventListener('pagehide',()=>{if(raf)cancelAnimationFrame(raf);observer.disconnect();},{once:true});
 })();
 </script>
 
@@ -828,6 +844,7 @@
  const size=640, center=size/2, radius=151;
  canvas.width=size; canvas.height=size;
  const TAU=Math.PI*2;
+ const sun=document.getElementById('sunContainer');
  const strands=Array.from({length:118},(_,i)=>({
    a:TAU*i/118+(Math.random()-.5)*.045,
    len:18+Math.random()*75,
@@ -844,8 +861,8 @@
  }));
  let last=0, raf=0;
  function draw(ms){
-   if(document.hidden){raf=requestAnimationFrame(draw);return;}
-   if(ms-last<30){raf=requestAnimationFrame(draw);return;} last=ms;
+   if(document.hidden||!sun?.classList.contains('lit')){raf=0;return;}
+   if(ms-last<100){raf=requestAnimationFrame(draw);return;} last=ms;
    const t=ms*.001; ctx.clearRect(0,0,size,size);
    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round';
    // A soft, uneven atmospheric rim, breathing independently around the limb.
@@ -891,8 +908,11 @@
    }
    ctx.restore(); raf=requestAnimationFrame(draw);
  }
- raf=requestAnimationFrame(draw);
- window.addEventListener('pagehide',()=>cancelAnimationFrame(raf),{once:true});
+ function start(){if(!document.hidden&&sun.classList.contains('lit')&&!raf)raf=requestAnimationFrame(draw);}
+ const observer=new MutationObserver(start);observer.observe(sun,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else start();});
+ start();
+ window.addEventListener('pagehide',()=>{if(raf)cancelAnimationFrame(raf);observer.disconnect();},{once:true});
 })();
 </script>
 

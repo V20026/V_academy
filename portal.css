@@ -23,4 +23,6 @@
 .va-nav-more[open] .va-nav-more-menu{display:grid;gap:3px}
 .va-nav-more-menu a{display:flex;align-items:center;padding:10px 12px;border-radius:9px;color:#55728c;font-size:12px;font-weight:750;white-space:nowrap}
 .va-nav-more-menu a:hover,.va-nav-more-menu a.active{background:#eaf7ff;color:#087cc4}
+.va-nav-coming-soon{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:9px;color:#55728c;font-size:12px;font-weight:750;white-space:nowrap;cursor:not-allowed;opacity:.78}.va-nav-coming-soon small{font-size:10px;font-weight:800;color:#1689be}.va-nav-more-menu.is-floating .va-nav-coming-soon{display:flex;padding:11px 12px;border-radius:10px;color:#456580;font-weight:750}
+.va-nav-more-menu.is-floating{position:fixed;display:grid;gap:3px;min-width:190px;z-index:9999}
 @media(max-width:1050px){.va-header-inner{gap:12px}.va-nav{gap:2px}.va-nav a{padding:8px 8px;font-size:11px}.va-nav-more>summary{padding:8px}}

@@ -78,10 +78,13 @@
     summary.textContent = 'بیشتر';
     const menu = document.createElement('div');
     menu.className = 'va-nav-more-menu';
-    for (const [href, label] of [['v-ai.html', 'دستیار V AI'], ['v12.html', 'مرکز پیشرفت V12']]) {
-      const a = document.createElement('a');
-      a.href = href; a.textContent = label; a.setAttribute('data-va-nav', '');
-      menu.append(a);
+    for (const label of ['دستیار V AI', 'مرکز پیشرفت V12']) {
+      const item = document.createElement('span');
+      item.className = 'va-nav-coming-soon';
+      item.setAttribute('aria-disabled', 'true');
+      const name = document.createElement('b'); name.textContent = label;
+      const status = document.createElement('small'); status.textContent = 'به‌زودی';
+      item.append(name, status); menu.append(item);
     }
     details.append(summary, menu);
     nav.append(details);
@@ -105,9 +108,8 @@
     if (active) { active.classList.add('active'); details.open = true; }
   });
   document.querySelectorAll('.va-footer-links').forEach(host => {
-    for (const [href, label] of [['v-ai.html', 'دستیار V AI'], ['articles.html', 'مقالات علمی'], ['v12.html', 'مرکز پیشرفت V12']]) {
-      if (!host.querySelector(`a[href="${href}"]`)) { const a = document.createElement('a'); a.href = href; a.className = 'va-link'; a.textContent = label; host.append(a); }
-    }
+    const href='articles.html', label='مقالات علمی';
+    if (!host.querySelector(`a[href="${href}"]`)) { const a = document.createElement('a'); a.href = href; a.className = 'va-link'; a.textContent = label; host.append(a); }
   });
 
   // Verify the live session and load the cross-subject progress summary.
