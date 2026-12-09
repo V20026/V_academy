@@ -1,0 +1,25 @@
+/* Clear, consistent spacing between profile information and secure account actions. */
+#mainContent > .va-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 30px);
+}
+#mainContent > .va-card > hr {
+  width: 100%;
+  margin: 8px 0 10px !important;
+  border: 0;
+  border-top: 1px solid #e4eef5 !important;
+}
+#mainContent > .va-card > h2 {
+  margin: 0;
+  line-height: 1.8;
+}
+#mainContent > .va-card > p,
+#mainContent > .va-card .va-mini-info { line-height: 2; }
+#mainContent > .va-card .va-form { margin: 0; }
+#mainContent > .va-card > #accountLogout { align-self: flex-start; margin-top: 2px !important; }
+@media (max-width: 640px) {
+  #mainContent > .va-card { gap: 15px; padding: 18px; }
+  #mainContent > .va-card > #accountLogout { align-self: stretch; }
+}

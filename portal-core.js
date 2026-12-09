@@ -7,7 +7,8 @@
   const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const $ = (selector) => document.querySelectorAll(selector);
   const readUser = () => { try { return JSON.parse(sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY) || 'null'); } catch { return null; } };
-  const readState = () => { try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; } };
+  const progressStateKey = () => { const u=readUser(); return `${STATE_KEY}.${u?.id || u?.username || 'current'}`; };
+  const readState = () => { try { return JSON.parse(localStorage.getItem(progressStateKey()) || localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; } };
   const API_BASE = String(window.VA_CONFIG?.apiBaseURL || 'https://v-academy-backend-5x3s.onrender.com').replace(/\/+$/, '');
   const base = () => API_BASE;
   // Repair stale API addresses left by older versions of the site.
@@ -112,31 +113,71 @@
     if (!host.querySelector(`a[href="${href}"]`)) { const a = document.createElement('a'); a.href = href; a.className = 'va-link'; a.textContent = label; host.append(a); }
   });
 
-  // Verify the live session and load the cross-subject progress summary.
+  // Paint cached progress immediately; refresh it from the server without blanking
+  // the report during Render cold starts or short network interruptions.
   const numberFa = n => Number(n || 0).toLocaleString('fa-IR');
+  function paintProgress(state) {
+    if (!state || !Array.isArray(state.stages)) return;
+    const unique = new Map();
+    for (const row of state.stages) if (Number(row.completed) === 1) unique.set(`${row.subject_id}:${row.level}:${row.session_no}:${row.stage_id}`, row);
+    const groups = new Map();
+    for (const row of unique.values()) { const key=`${row.subject_id}:${row.level}:${row.session_no}`; if(!groups.has(key))groups.set(key,new Set());groups.get(key).add(row.stage_id); }
+    let completedSessions=0;for(const [key,ids] of groups){const level=key.split(':')[1];if(ids.size >= (level==='advanced'?4:3))completedSessions++;}
+    const completedStages=unique.size,percent=Math.round(completedStages/(state.totalStages||2310)*100);
+    $('[data-va-stages]').forEach(el => { el.textContent = `${numberFa(completedStages)} / ${numberFa(state.totalStages || 2310)}`; });
+    $('[data-va-lessons]').forEach(el => { el.textContent = `${numberFa(completedSessions)} / ${numberFa(state.totalSessions || 630)}`; });
+    $('[data-va-percent]').forEach(el => { el.textContent = `${numberFa(percent)}٪`; });
+    $('[data-va-progress]').forEach(el => { el.style.width = `${Math.max(0,Math.min(100,percent))}%`; });
+  }
+  paintProgress(readState());
   async function refreshProgress() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
     try {
-      const response = await fetch(base() + '/api/learning/curriculum/progress', { headers: { Authorization: `Bearer ${token()}`, 'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || '' } });
-      if (response.status === 401) return; // /api/me is the authoritative session check; don't eject users from a passive progress refresh.
+      let response;
+      try {
+        response = await fetch(base() + '/api/learning/curriculum/progress', { headers: { Authorization: `Bearer ${token()}`, 'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || '' }, signal: controller.signal });
+      } catch (_) {
+        await new Promise(resolve => setTimeout(resolve, 900));
+        response = await fetch(base() + '/api/learning/curriculum/progress', { headers: { Authorization: `Bearer ${token()}`, 'X-VA-Device-ID': localStorage.getItem('va.device.id.v8') || '' }, signal: controller.signal });
+      }
+      if (response.status === 401) return;
       if (!response.ok) return;
       const data = await response.json();
-      const stages = Array.isArray(data.stages) ? data.stages.filter(x => Number(x.completed) === 1) : [];
-      const sessions = new Set(stages.map(x => `${x.subject_id}:${x.level}:${x.session_no}`));
+      if (!Array.isArray(data.stages)) return;
+      const unique = new Map();
+      for (const row of data.stages) {
+        if (Number(row.completed) !== 1) continue;
+        unique.set(`${row.subject_id}:${row.level}:${row.session_no}:${row.stage_id}`, { ...row, completed: 1 });
+      }
+      const stages = [...unique.values()];
+      const sessionStages = new Map();
+      for (const stage of stages) {
+        const key = `${stage.subject_id}:${stage.level}:${stage.session_no}`;
+        if (!sessionStages.has(key)) sessionStages.set(key, new Set());
+        sessionStages.get(key).add(stage.stage_id);
+      }
+      let completedSessions = 0;
+      for (const [key, stageIds] of sessionStages) {
+        const level = key.split(':')[1];
+        const expected = level === 'advanced' ? 4 : 3;
+        if (stageIds.size >= expected) completedSessions += 1;
+      }
       const totalStages = 21 * (10 * 3 + 20 * 4);
       const totalSessions = 21 * (10 + 20);
       const percent = Math.round(stages.length / totalStages * 100);
-      localStorage.setItem(STATE_KEY, JSON.stringify({ stages, completedStages: stages.length, completedSessions: sessions.size, totalStages, totalSessions, percent, updatedAt: new Date().toISOString() }));
-      $('[data-va-stages]').forEach(el => { el.textContent = `${numberFa(stages.length)} / ${numberFa(totalStages)}`; });
-      $('[data-va-lessons]').forEach(el => { el.textContent = `${numberFa(sessions.size)} / ${numberFa(totalSessions)}`; });
-      $('[data-va-percent]').forEach(el => { el.textContent = `${numberFa(percent)}٪`; });
-      $('[data-va-progress]').forEach(el => { el.style.width = `${percent}%`; });
+      const state = { stages, completedStages: stages.length, completedSessions, totalStages, totalSessions, percent, updatedAt: new Date().toISOString() };
+      try { localStorage.setItem(progressStateKey(), JSON.stringify(state)); } catch (_) {}
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
+      paintProgress(state);
     } catch (error) {
+      // Keep the last cached report visible; a temporary fetch failure is not zero progress.
       if (error.message === 'session') {
         sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(USER_KEY);
         try { sessionStorage.setItem('va.nextPage', path + location.search); } catch {}
         location.replace('signup.html');
       }
-    }
+    } finally { clearTimeout(timer); }
   }
   window.VA_AUTH_READY = (async () => {
     // Do not run protected-page session validation on the signup screen.
